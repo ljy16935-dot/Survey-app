@@ -271,9 +271,18 @@
           </div>
         </div>
         <div class="q">
-          <div class="q-title">관리자 PIN 변경</div>
-          <input id="new-master-pin" type="text" placeholder="새 마스터 PIN (기본 0000)" />
-          <button type="button" class="secondary" style="margin-top:8px;" id="save-pin-btn">PIN 저장</button>
+          <div class="q-title">중대별 관리자 PIN 변경 (내 중대만)</div>
+          <div class="grid-2">
+            <select id="target-unit-pin">
+              <option value="9">9중대 (기본 0900)</option>
+              <option value="10">10중대 (기본 1000)</option>
+              <option value="11">11중대 (기본 1100)</option>
+              <option value="12">12중대 (기본 1200)</option>
+            </select>
+            <input id="new-unit-pin" type="password" placeholder="새 중대 PIN (4자리 이상 권장)" />
+          </div>
+          <button type="button" class="secondary" style="margin-top:8px;" id="save-unit-pin-btn">해당 중대 PIN 저장</button>
+          <div class="q-hint" style="margin-top:8px;">* 이 기기(브라우저)의 저장소에만 반영되며, 선택한 중대의 이전 PIN은 즉시 무효화됩니다.</div>
         </div>
       </div>
       <h3>중대별 분배 URL (4개)</h3>
@@ -580,12 +589,19 @@
         renderStatus();
         if (unlockedScope) renderAdmin();
       });
-      document.getElementById("save-pin-btn").addEventListener("click", () => {
-        const np = document.getElementById("new-master-pin").value.trim();
-        if (!np) return;
-        pins = { [np]:"ALL", "0900":"9", "1000":"10", "1100":"11", "1200":"12" };
+      document.getElementById("save-unit-pin-btn").addEventListener("click", () => {
+        const unit = document.getElementById("target-unit-pin").value;
+        const newPin = document.getElementById("new-unit-pin").value.trim();
+        if (!newPin) { alert("새 PIN을 입력해 주세요."); return; }
+        const nextPins = {};
+        for (const [k, v] of Object.entries(pins)) {
+          if (v !== unit) nextPins[k] = v;
+        }
+        nextPins[newPin] = unit;
+        pins = nextPins;
         localStorage.setItem("survey_pins_v1", JSON.stringify(pins));
-        alert("마스터 PIN이 저장되었습니다.");
+        document.getElementById("new-unit-pin").value = "";
+        alert(`${unit}중대 PIN이 변경되었습니다.`);
       });
 
       window.__setRemoteDocs = (docs, synced = true) => { hasRemoteSync = synced; remoteDocs = docs; renderStatus(); if (unlockedScope) renderAdmin(); };
