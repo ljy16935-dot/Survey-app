@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -8,30 +8,29 @@
     :root { --bg:#f3f5f8; --card:#ffffff; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --primary:#1e3a8a; --primary-soft:#eff6ff; --ok:#15803d; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.45; }
-    .wrap { max-width:920px; margin:0 auto; padding:14px; }
+    .wrap { max-width:960px; margin:0 auto; padding:14px; }
     .card { background:var(--card); border-radius:14px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(15,23,42,.06); }
     h1 { margin:0 0 6px; font-size:22px; }
     h2 { margin:0 0 12px; font-size:18px; border-left:4px solid var(--primary); padding-left:10px; }
     h3 { margin:16px 0 8px; font-size:15px; color:var(--primary); }
     .muted { color:var(--muted); font-size:13px; }
     .badge { display:inline-block; background:var(--primary-soft); color:var(--primary); font-weight:700; font-size:12px; padding:4px 10px; border-radius:999px; margin-right:6px; }
-    .tabs,.pager,.actions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+    .tabs,.pager,.actions,.choice-row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
     button { border:1px solid var(--line); background:#fff; color:var(--ink); padding:9px 13px; border-radius:9px; font-weight:600; cursor:pointer; font-size:14px; }
-    button.active,button.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+    button.active,button.primary,button.selected { background:var(--primary); color:#fff; border-color:var(--primary); }
     button.secondary { background:var(--primary-soft); color:var(--primary); border-color:#93c5fd; }
     button.danger { background:#fef2f2; color:#b91c1c; border-color:#fecaca; }
     button:disabled { opacity:.45; cursor:not-allowed; }
     .q { border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:10px; background:#fafbfd; }
-    .q-title { font-weight:700; margin-bottom:6px; }
+    .q-title { font-weight:700; margin-bottom:4px; }
     .q-hint { font-size:12px; color:var(--muted); margin-bottom:8px; }
     input[type="text"],input[type="password"],input[type="tel"],select,textarea { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:15px; background:#fff; }
-    textarea { min-height:70px; resize:vertical; }
+    textarea { min-height:72px; resize:vertical; }
     .opts { display:flex; flex-wrap:wrap; gap:8px; }
     .opt { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:#fff; padding:7px 11px; border-radius:8px; font-size:14px; cursor:pointer; }
-    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
-    .size-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(78px,1fr)); gap:6px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; }
+    .size-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:6px; }
     .size-btn { padding:8px 4px; font-size:13px; text-align:center; }
-    .size-btn.selected { background:var(--primary); color:#fff; border-color:var(--primary); }
     .progress { height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin:8px 0 12px; }
     .progress > div { height:100%; background:var(--primary); transition:width .2s; }
     .notice { border:1px solid #fde68a; background:#fffbeb; color:#78350f; border-radius:10px; padding:12px; font-size:13px; }
@@ -43,7 +42,7 @@
     .table-wrap { overflow-x:auto; }
     .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.55); display:none; align-items:center; justify-content:center; padding:14px; z-index:50; }
     .modal-backdrop.open { display:flex; }
-    .modal { background:#fff; border-radius:14px; max-width:700px; width:100%; max-height:85vh; overflow:auto; padding:18px; }
+    .modal { background:#fff; border-radius:14px; max-width:740px; width:100%; max-height:86vh; overflow:auto; padding:18px; }
     .link-box { font-family:ui-monospace,monospace; font-size:12px; background:#f1f5f9; padding:8px 10px; border-radius:8px; word-break:break-all; }
   </style>
 </head>
@@ -53,48 +52,48 @@
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
         <div>
           <span class="badge" id="unit-badge">전체 중대 (9~12중대)</span>
-          <span class="badge" id="cohort-badge">기수: 2026-12기</span>
+          <span class="badge" id="cohort-badge">기수: 26-100기</span>
         </div>
         <div class="muted" id="fb-status">Firebase(educate-636bb) 연결 확인 중...</div>
       </div>
       <h1>육군훈련소 입영 설문조사</h1>
-      <div class="muted">1~42번 문항 · 선택반 · 특이이력 집계 · 보급품 사이즈 · 중복 제출 차단</div>
+      <div class="muted">카테고리별 입력 · 제출 전 수정 가능 · 관리자 전용 현황/선별/엑셀 · 중복 차단</div>
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="survey">훈련병 설문 입력</button>
-        <button type="button" class="tab-btn" data-tab="status">중대별 실시간 현황</button>
+        <button type="button" class="tab-btn" data-tab="status">중대별 실시간 현황 (관리자)</button>
         <button type="button" class="tab-btn" data-tab="admin">관리자 선별 조회·엑셀</button>
         <button type="button" class="tab-btn" data-tab="pin">중대 분배·기수 재사용·PIN</button>
       </div>
     </div>
 
+    <!-- 1페이지: 기본 신상·택배·계좌 -->
     <div id="panel-survey" class="card">
       <div class="progress"><div id="page-progress" style="width:25%;"></div></div>
-      <div class="muted" id="page-label">1 / 4 페이지 · 기본 신상·택배·계좌</div>
+      <div class="muted" id="page-label">1 / 4 페이지 · 카테고리 1: 입영·소대·연락처·택배·계좌</div>
 
       <div class="survey-page" data-page="1">
-        <h2>1페이지 · 선택반, 소대/분대, 연락처, 택배, 계좌</h2>
-        <div class="grid-2">
-          <div class="q">
-            <div class="q-title">1. 선택반</div>
-            <select id="q1_select_class">
-              <option value="">선택반을 고르세요</option>
-              <option value="1반">1반</option>
-              <option value="2반">2반</option>
-              <option value="3반">3반</option>
-              <option value="4반">4반</option>
-              <option value="5반">5반</option>
-            </select>
+        <h2>카테고리 1 · 입영종류, 소대/분대, 연락처, 택배, 계좌</h2>
+        <div class="q">
+          <div class="q-title">1. 입영종류 확인 (선택형)</div>
+          <div class="q-hint">날짜 입력 없이 해당 유형 버튼만 선택하세요.</div>
+          <div class="choice-row" id="q1-type-btns">
+            <button type="button" class="q1-btn" data-val="일반병(기술행정)">일반병(기술행정)</button>
+            <button type="button" class="q1-btn" data-val="모집병(특기선택·면접·지정)">모집병(특기선택·면접·지정)</button>
+            <button type="button" class="q1-btn" data-val="카투사">카투사</button>
+            <button type="button" class="q1-btn" data-val="상무체육부대">상무체육부대</button>
           </div>
+        </div>
+        <div class="grid-2">
           <div class="q">
             <div class="q-title">중대 확인 (분배 링크 자동 적용)</div>
             <select id="q_unit"><option value="9">9중대</option><option value="10">10중대</option><option value="11">11중대</option><option value="12">12중대</option></select>
           </div>
           <div class="q">
-            <div class="q-title">2. 소대를 선택하세요</div>
+            <div class="q-title">2. 소대를 작성하세요</div>
             <select id="q2_platoon"><option value="">선택</option><option>1소대</option><option>2소대</option><option>3소대</option><option>4소대</option></select>
           </div>
           <div class="q">
-            <div class="q-title">3. 분대를 선택하세요</div>
+            <div class="q-title">3. 분대를 작성하세요</div>
             <select id="q3_squad"><option value="">선택</option><option>1분대</option><option>2분대</option><option>3분대</option><option>4분대</option><option>5분대</option></select>
           </div>
           <div class="q">
@@ -107,85 +106,106 @@
           </div>
           <div class="q">
             <div class="q-title">6. 생년월일을 작성하세요</div>
-            <input id="q6_birth" type="text" maxlength="6" placeholder="주민등록 앞자리 6자리 (예: 050101)" />
+            <input id="q6_birth" type="text" maxlength="6" placeholder="예시: 주민등록 앞자리 6자리 입력하세요 (050101)" />
           </div>
         </div>
         <div class="q">
           <div class="q-title">7. 택배 받을 주소를 입력해주세요</div>
-          <div class="q-hint">입소 이후 짐을 택배로 보내야 합니다.</div>
-          <input id="q7_addr" type="text" placeholder="논산시 ..." />
+          <div class="q-hint">입소 이후 짐을 택배로 보내야 합니다. 예시: 논산시 00읍 00로 00아파트 101동 000호</div>
+          <input id="q7_addr" type="text" placeholder="논산시 00읍 00로 00아파트 101동 000호" />
         </div>
         <div class="grid-2">
-          <div class="q"><div class="q-title">8. 택배 받는 사람의 이름</div><input id="q8_recv_name" type="text" /></div>
-          <div class="q"><div class="q-title">9. 택배 받는 사람과의 관계</div><input id="q9_recv_rel" type="text" /></div>
-          <div class="q"><div class="q-title">10. 택배 받는 분의 핸드폰 번호</div><input id="q10_recv_phone" type="tel" /></div>
-          <div class="q"><div class="q-title">11. 본인의 핸드폰 번호</div><input id="q11_my_phone" type="tel" /></div>
+          <div class="q"><div class="q-title">8. 택배 받는 사람의 이름을 작성하세요</div><input id="q8_recv_name" type="text" placeholder="예시: 홍길동" /></div>
+          <div class="q"><div class="q-title">9. 택배 받는 사람과의 관계 작성</div><input id="q9_recv_rel" type="text" placeholder="아버지, 어머니, 누나, 형 등" /></div>
+          <div class="q"><div class="q-title">10. 택배 받는 분의 핸드폰 번호를 작성하세요</div><input id="q10_recv_phone" type="tel" placeholder="010-0000-0000" /></div>
+          <div class="q"><div class="q-title">11. 본인의 핸드폰 번호를 작성해주세요</div><input id="q11_my_phone" type="tel" placeholder="010-0000-0000" /></div>
         </div>
         <div class="grid-2">
           <div class="q">
-            <div class="q-title">12. 급여를 받을 은행</div>
+            <div class="q-title">12. 급여를 받을 은행을 확인하겠습니다. (선택형)</div>
             <select id="q12_bank"><option value="">선택</option><option>신한은행</option><option>국민은행</option><option>기업은행</option><option>하나은행</option><option>우체국</option></select>
           </div>
-          <div class="q"><div class="q-title">13. 은행계좌번호</div><input id="q13_account" type="text" /></div>
+          <div class="q"><div class="q-title">13. 은행계좌번호를 작성해주세요 (-까지 작성)</div><input id="q13_account" type="text" placeholder="예시: 110-123-456789" /></div>
         </div>
       </div>
 
+      <!-- 2페이지: 병역·가족·학력·안전 -->
       <div class="survey-page" data-page="2" style="display:none;">
-        <h2>2페이지 · 병역·가족·학력·안전·질환</h2>
+        <h2>카테고리 2 · 병역·특이이력·가족·학력·안전</h2>
         <div class="grid-2">
           <div class="q">
-            <div class="q-title">14. 개명 여부</div>
+            <div class="q-title">14. 개명 여부 확인 (입대 전 이름을 바꾼 적이 있으면 체크)</div>
             <div class="opts"><label class="opt"><input type="radio" name="q14_renamed" value="O" />O</label><label class="opt"><input type="radio" name="q14_renamed" value="X" />X</label></div>
           </div>
-          <div class="q"><div class="q-title">15. 자신의 성</div><input id="q15_surname" type="text" /></div>
+          <div class="q">
+            <div class="q-title">15. 자신의 성을 작성하세요</div>
+            <div class="q-hint">예시: 이 / Lee</div>
+            <input id="q15_surname" type="text" placeholder="예시: 이 / Lee" />
+          </div>
         </div>
-        <div class="q"><div class="q-title">16. 특이이력 (복수선택 가능)</div><div class="opts" id="q16-opts"></div></div>
+        <div class="q">
+          <div class="q-title">16. 특이이력을 확인하겠습니다. (복수선택 가능)</div>
+          <div class="opts" id="q16-opts"></div>
+        </div>
         <div class="grid-2">
-          <div class="q"><div class="q-title">17. 신체등급</div><select id="q17_grade"><option value="">선택</option><option>1급</option><option>2급</option><option>3급</option><option>4급</option></select></div>
-          <div class="q"><div class="q-title">18. 4급 현역복무 선택 사유</div><input id="q18_grade4_reason" type="text" /></div>
-          <div class="q"><div class="q-title">19. 모집분대장 확인</div><div class="opts"><label class="opt"><input type="radio" name="q19_recruit_leader" value="O" />O</label><label class="opt"><input type="radio" name="q19_recruit_leader" value="X" />X</label></div></div>
-          <div class="q"><div class="q-title">20. 동일부대 조사</div><div class="opts"><label class="opt"><input type="radio" name="q20_same_unit" value="O" />O</label><label class="opt"><input type="radio" name="q20_same_unit" value="X" />X</label></div></div>
+          <div class="q"><div class="q-title">17. 신체등급 작성 (선택형)</div><select id="q17_grade"><option value="">선택</option><option>1급</option><option>2급</option><option>3급</option><option>4급</option></select></div>
+          <div class="q"><div class="q-title">18. 사회복무요원 중 현역복무 선택 (4급 사유)</div><input id="q18_grade4_reason" type="text" placeholder="17번 4급 선택 시 사유 작성" /></div>
+          <div class="q"><div class="q-title">19. 모집분대장 확인 (분대장 면접 합격 인원)</div><div class="opts"><label class="opt"><input type="radio" name="q19_recruit_leader" value="O" />O</label><label class="opt"><input type="radio" name="q19_recruit_leader" value="X" />X</label></div></div>
+          <div class="q"><div class="q-title">20. 동일부대 조사 (쌍둥이, 형제, 동반입대)</div><div class="opts"><label class="opt"><input type="radio" name="q20_same_unit" value="O" />O</label><label class="opt"><input type="radio" name="q20_same_unit" value="X" />X</label></div></div>
         </div>
         <div class="q"><div class="q-title">21. 만 28세 이상 고령자 입대</div><div class="opts"><label class="opt"><input type="radio" name="q21_senior" value="O" />O</label><label class="opt"><input type="radio" name="q21_senior" value="X" />X</label></div></div>
         <div class="grid-2">
           <div class="q"><div class="q-title">22. 가족구성원 확인</div><select id="q22_family"><option value="">선택</option><option>양친</option><option>편부(사고사, 질병사)</option><option>편모(사고사, 질병사)</option><option>다문화가정</option><option>편부(이혼)</option><option>편모(이혼)</option><option>고아</option></select></div>
-          <div class="q"><div class="q-title">23. 다문화가정 상세</div><input id="q23_multicultural" type="text" /></div>
+          <div class="q"><div class="q-title">23. 다문화가정 상세 (해당 인원 작성)</div><div class="q-hint">예시: 베트남 / 모</div><input id="q23_multicultural" type="text" placeholder="예시: 베트남 / 모" /></div>
           <div class="q"><div class="q-title">24. 가족과의 관계</div><select id="q24_family_rel"><option value="">선택</option><option>화목</option><option>보통</option><option>불편</option><option>불행</option></select></div>
-          <div class="q"><div class="q-title">25. 최종학력 확인</div><select id="q25_edu"><option value="">선택</option><option>중졸, 중퇴</option><option>고등학교 자퇴</option><option>고등학교 졸업</option><option>전문대학교 재학중</option><option>전문대학교 졸업</option><option>4년제 대학교 재학중</option><option>4년제 대학교 졸업</option><option>대학원 이상</option></select></div>
+          <div class="q"><div class="q-title">25. 최종학력확인</div><select id="q25_edu"><option value="">선택</option><option>중졸, 중퇴</option><option>고등학교 자퇴</option><option>고등학교 졸업</option><option>전문대학교 재학중</option><option>전문대학교 졸업</option><option>4년제 대학교 재학중</option><option>4년제 대학교 졸업</option><option>대학원 이상</option></select></div>
         </div>
         <div class="grid-2">
-          <div class="q"><div class="q-title">26. 대인관계</div><select id="q26_social"><option value="">선택</option><option>좋음</option><option>보통</option><option>나쁨</option><option>매우나쁨</option></select></div>
-          <div class="q"><div class="q-title">27. 학교폭력 가해자·피해자 확인</div><select id="q27_violence"><option value="">선택</option><option>해당없음</option><option>가해자</option><option>피해자</option></select></div>
-          <div class="q"><div class="q-title">28. 자살 혹은 자해 경험</div><select id="q28_selfharm"><option value="">선택</option><option>해당 사항없음</option><option>자해생각</option><option>자해시도</option><option>자살생각</option><option>자살시도</option><option>현재 자살 및 자해 생각 있음</option></select></div>
-          <div class="q"><div class="q-title">29. 범죄 처벌 사실</div><select id="q29_crime"><option value="">선택</option><option>해당없음</option><option>집행유예/금고/조사/수감</option></select></div>
+          <div class="q"><div class="q-title">26. 대인관계 (의지할 친구가 있으면 나쁨 아님)</div><select id="q26_social"><option value="">선택</option><option>좋음</option><option>보통</option><option>나쁨</option><option>매우나쁨</option></select></div>
+          <div class="q"><div class="q-title">27. 학교폭력 가해자, 피해자 확인</div><select id="q27_violence"><option value="">선택</option><option>해당없음</option><option>가해자</option><option>피해자</option></select></div>
+          <div class="q"><div class="q-title">28. 자살 혹은 자해 경험 있습니까?</div><select id="q28_selfharm"><option value="">선택</option><option>해당 사항없음</option><option>자해생각</option><option>자해시도</option><option>자살생각</option><option>자살시도</option><option>현재 자살 및 자해 생각 있음</option></select></div>
+          <div class="q"><div class="q-title">29. 범죄 처벌 사실이 있습니까?</div><select id="q29_crime"><option value="">선택</option><option>해당없음</option><option>집행유예/금고/조사/수감</option></select></div>
         </div>
-        <h3>건강·질환·알레르기 (30~40번)</h3>
-        <div class="q"><div class="q-title">30. 질환 여부 확인</div><div class="opts"><label class="opt"><input type="radio" name="q30_disease_ox" value="O" />O</label><label class="opt"><input type="radio" name="q30_disease_ox" value="X" />X</label></div></div>
-        <div class="q"><div class="q-title">31. 자신의 질환 작성</div><input id="q31_disease_desc" type="text" placeholder="정신과·정형·신경·기타 질환 및 약 복용 여부" /></div>
+
+        <h3>카테고리 3 · 건강·질환·알레르기·계절질환</h3>
+        <div class="q"><div class="q-title">30. 질환 여부 확인 (정신과/신경과/심장질환/뇌질환/고혈압)</div><div class="opts"><label class="opt"><input type="radio" name="q30_disease_ox" value="O" />O</label><label class="opt"><input type="radio" name="q30_disease_ox" value="X" />X</label></div></div>
+        <div class="q"><div class="q-title">31. 자신의 질환을 작성하세요</div><div class="q-hint">없을 시 '없다'고 작성, 위 외 질환이 있어도 작성</div><input id="q31_disease_desc" type="text" placeholder="없다 / 기타 질환명" /></div>
         <div class="q"><div class="q-title">32. 훈련제한 사항 확인 (복수선택 가능)</div><div class="opts" id="q32-opts"></div></div>
-        <div class="q"><div class="q-title">33. 향정신성 약 복용·정신과 진료 여부</div><select id="q33_psych"><option value="">선택</option><option>해당없음</option><option>진통제로 복용중(정형·신경)</option><option>약 복용중 (정신과 진료 받은 인원)</option><option>약 미복용(정신과 진료 받은 인원)</option><option>정신과 진료 실시</option></select></div>
-        <div class="q"><div class="q-title">34. 음식 알레르기 여부</div><div class="opts"><label class="opt"><input type="radio" name="q34_allergy_ox" value="O" />O</label><label class="opt"><input type="radio" name="q34_allergy_ox" value="X" />X</label></div></div>
+        <div class="q"><div class="q-title">33. 향정신성 약 복용, 정신과 진료 여부</div><select id="q33_psych"><option value="">선택</option><option>해당없음</option><option>진통제로 복용중(정형·신경)</option><option>약 복용중 (정신과 진료 받은 인원)</option><option>약 미복용(정신과 진료 받은 인원)</option><option>정신과 진료 실시</option></select></div>
+        <div class="q"><div class="q-title">34. 음식 알레르기 여부 (대체식 지급용)</div><div class="opts"><label class="opt"><input type="radio" name="q34_allergy_ox" value="O" />O</label><label class="opt"><input type="radio" name="q34_allergy_ox" value="X" />X</label></div></div>
         <div class="q"><div class="q-title">35. 알레르기 유발 음식</div><div class="opts" id="q35-opts"></div></div>
-        <div class="q"><div class="q-title">36. 알레르기 증상</div><div class="opts" id="q36-opts"></div></div>
+        <div class="q"><div class="q-title">36. 어떤 증상이 나타납니까?</div><div class="opts" id="q36-opts"></div></div>
         <div class="grid-2">
           <div class="q"><div class="q-title">37. 채식주의자 확인</div><div class="opts"><label class="opt"><input type="radio" name="q37_veg" value="O" />O</label><label class="opt"><input type="radio" name="q37_veg" value="X" />X</label></div></div>
           <div class="q"><div class="q-title">38. 현재 또는 과거 기흉·천식 여부</div><select id="q38_lung"><option value="">선택</option><option>해당사항없음</option><option>기흉</option><option>천식</option><option>기흉(약 복용)</option><option>천식(약 복용), 네뷸라이저 사용</option></select></div>
           <div class="q"><div class="q-title">39. 최근 5년 이내 실신 경험</div><div class="opts"><label class="opt"><input type="radio" name="q39_faint" value="O" />O</label><label class="opt"><input type="radio" name="q39_faint" value="X" />X</label></div></div>
-          <div class="q"><div class="q-title">40. 계절질환 및 기타 질환</div><input id="q40_seasonal_etc" type="text" /></div>
+          <div class="q"><div class="q-title">40. 계절질환 확인</div><select id="q40_seasonal"><option value="">선택</option><option>해당없음</option><option>열탈진(현기증)</option><option>열사병(체온40도이상에 혼미)</option><option>동상(손이 파래지거나 거매져 진료받음)</option><option>동창(겨울에 손 끝마디가 아픔)</option></select></div>
         </div>
+        <div class="q"><div class="q-title">41. 기타 질환 여부 작성</div><div class="q-hint">고혈압, 저혈압, 다한증, 수전증 등 작성(약 복용여부 포함 / 없을 시 '해당 없음')</div><input id="q41_etc_disease" type="text" placeholder="해당 없음" /></div>
       </div>
 
+      <!-- 3페이지: 보급품 사이즈 -->
       <div class="survey-page" data-page="3" style="display:none;">
-        <h2>3페이지 · 보급품 사이즈 확인</h2>
+        <h2>카테고리 4 · 보급품 사이즈 확인</h2>
         <div id="size-containers"></div>
       </div>
 
+      <!-- 4페이지: 금연보조제 및 개인정보 동의 -->
       <div class="survey-page" data-page="4" style="display:none;">
-        <h2>4페이지 · 금연보조제 및 개인정보 동의</h2>
-        <div class="q"><div class="q-title">41. 니코틴 패치</div><select id="q41_patch"><option value="">선택</option><option>해당없음</option><option>1단계</option><option>2단계</option><option>3단계</option></select></div>
-        <div class="q"><div class="q-title">42. 니코틴 껌</div><select id="q42_gum"><option value="">선택</option><option>해당없음</option><option>1단계</option><option>2단계</option><option>3단계</option></select></div>
+        <h2>금연보조제 조사 및 개인정보 수집·이용 동의</h2>
+        <div class="q">
+          <div class="q-title">42. 니코틴 패치</div>
+          <div class="q-hint">1단계: 하루 20개비 이상 · 2단계: 하루 20개비 정도 · 3단계: 하루 20개비 이하</div>
+          <select id="q42_patch"><option value="">선택</option><option>1단계</option><option>2단계</option><option>3단계</option><option>해당없음</option></select>
+        </div>
+        <div class="q">
+          <div class="q-title">43. 니코틴 껌</div>
+          <select id="q43_gum"><option value="">선택</option><option>1단계</option><option>2단계</option><option>3단계</option><option>해당없음</option></select>
+        </div>
         <div class="notice">
-          <strong>개인정보 수집·이용 동의</strong>
+          <strong>개인정보 수집 및 이용 동의</strong>
+          <p style="margin:6px 0;">입소 후 모든 행정·보급 처리는 본 설문을 바탕으로 진행되며, 잘못된 정보 입력으로 발생하는 불이익은 훈련병 본인에게 있습니다.</p>
+          <div><b>항목:</b> 성명, 핸드폰 번호, 질환, 생년월일 · <b>목적:</b> 신상파악, 초도물품지급 · <b>보유기간:</b> 전속 전날까지</div>
           <div style="margin-top:8px;"><label class="opt"><input type="checkbox" id="consent-check" /> 개인정보 수집 및 이용에 동의합니다.</label></div>
         </div>
       </div>
@@ -198,11 +218,17 @@
       <div id="submit-msg" class="muted" style="margin-top:8px;"></div>
     </div>
 
+    <!-- 관리자 전용 중대별 실시간 현황 -->
     <div id="panel-status" class="card" style="display:none;">
-      <h2>중대별 실시간 현황</h2>
-      <div id="status-cards" class="grid-2"></div>
+      <h2>중대별 실시간 현황 (관리자 전용)</h2>
+      <div id="status-lock" class="grid-2">
+        <input id="status-pin" type="password" placeholder="관리자 PIN 입력 (기본 0000 또는 0900~1200)" />
+        <button type="button" class="primary" id="status-unlock-btn">현황 열기</button>
+      </div>
+      <div id="status-cards" class="grid-2" style="display:none;margin-top:12px;"></div>
     </div>
 
+    <!-- 관리자 선별 조회·엑셀 -->
     <div id="panel-admin" class="card" style="display:none;">
       <h2>관리자 선별 조회·엑셀</h2>
       <div class="grid-2">
@@ -222,21 +248,23 @@
             <option value="PSYCH">정신과</option>
             <option value="ORTHO">정형</option>
             <option value="NEURO">신경</option>
-            <option value="DISEASE">질환</option>
-            <option value="ALLERGY">알레르기</option>
-            <option value="NICOTINE">금연보조제</option>
+            <option value="DISEASE">질환(30/31/41)</option>
+            <option value="SEASONAL">계절질환(40)</option>
+            <option value="ALLERGY">알레르기(34/35)</option>
+            <option value="NICOTINE">금연보조제(42/43)</option>
           </select>
         </div>
         <div class="table-wrap" id="admin-table"></div>
       </div>
     </div>
 
+    <!-- 중대 분배·기수 재사용·PIN -->
     <div id="panel-pin" class="card" style="display:none;">
       <h2>중대별 앱 분배 링크 · 기수 재사용 · PIN 설정</h2>
       <div class="grid-2">
         <div class="q">
-          <div class="q-title">기수 코드</div>
-          <input id="cohort-input" type="text" value="2026-12기" />
+          <div class="q-title">기수 코드 (다음 기수 재사용 시 변경)</div>
+          <input id="cohort-input" type="text" value="26-100기" />
           <div class="actions">
             <button type="button" class="primary" id="save-cohort-btn">기수 적용</button>
             <button type="button" class="danger" id="reset-cohort-btn">현재 기수 로컬 초기화</button>
@@ -253,9 +281,10 @@
     </div>
   </div>
 
+  <!-- 제출 전 검토·수정 모달 -->
   <div class="modal-backdrop" id="review-modal">
     <div class="modal">
-      <h2 style="margin-top:0;">제출 전 입력 내용 검토</h2>
+      <h2 style="margin-top:0;">제출 전 검토·수정</h2>
       <div id="review-summary" style="margin:12px 0;font-size:13px;"></div>
       <div class="actions">
         <button type="button" id="edit-back-btn">수정하기</button>
@@ -268,46 +297,50 @@
     (function () {
       const params = new URLSearchParams(location.search);
       const initialUnit = ["9","10","11","12"].includes(params.get("unit")) ? params.get("unit") : "";
-      let currentCohort = localStorage.getItem("survey_cohort_v1") || "2026-12기";
+      let currentCohort = localStorage.getItem("survey_cohort_v1") || "26-100기";
       let pins = JSON.parse(localStorage.getItem("survey_pins_v1") || '{"0000":"ALL","0900":"9","1000":"10","1100":"11","1200":"12"}');
       let unlockedScope = null;
+      let statusUnlockedScope = null;
       let currentPage = 1;
+      let selectedQ1Type = "";
       let remoteDocs = [];
       let hasRemoteSync = false;
 
       const Q16_OPTS = ["재입영자","군 간부후보생","상무체육출신","국외영주권/시민권","입대전 직업소유"];
-      const Q32_OPTS = ["해당없음","정형외과 - 1개월 이내 골절/손상","외과·흉부·피부 - 1개월 이내 복부/흉부 수술","비뇨(성병) O","신경외과 - 뇌출혈/뇌경색/뇌혈관/뇌종양/간질"];
-      const Q35_OPTS = ["해당사항없음","계란","우유","유제품","땅콩","견과류(아몬드·호두)","갑각류(새우)","갑각류(게)","갑각류(조개)","생선","밀","콩","과일"];
-      const Q36_OPTS = ["해당사항없음","두드러기","가려움","복통","설사","구토","호흡곤란","입술·얼굴 붓기"];
+      const Q32_OPTS = [
+        "해당없음",
+        "정형외과 - 1개월 이내 골절/손상",
+        "외과·흉부·피부 - 1개월 이내 복부/흉부 수술",
+        "비뇨(성병) O",
+        "신경외과 - 뇌출혈/뇌경색/뇌혈관질환/뇌종양/간질"
+      ];
+      const Q35_OPTS = ["해당사항없음","계란","우유","유제품","땅콩","견과류(아몬드,호두)","갑각류(새우)","갑각류(게)","갑각류(조개)","생선","밀","콩","과일"];
+      const Q36_OPTS = ["해당사항없음","두드러기","가려움","복통","설사","구토","호흡곤란","입술/얼굴붓기"];
       const SIZE_SPECS = [
-        { key:"top", label:"런닝·반팔·활동복 상의", sizes:["90S","95S","100M","105L","110XL","115XXL","120XXXL","125XXXXL"] },
+        { key:"top", label:"런닝, 반팔, 활동복상의", sizes:["90S","95S","100M","105L","110XL","115XXL","120XXXL","125XXXXL"] },
         { key:"panties", label:"팬티", sizes:["95S","100M","105L","110XL","115XXL","120XXXL","125XXXXL"] },
-        { key:"boots", label:"전투화·활동화 (mm)", sizes:["240","245","250","255","260","265","270","275","280","285","290","300","305","310"] },
-        { key:"slippers", label:"슬리퍼 (mm)", sizes:["240","250","260","270","280","290","300","310"] }
+        { key:"boots", label:"전투화, 활동화", sizes:["240","245","250","255","260","265","270","275","280","285","290","300","305","310"] },
+        { key:"slippers", label:"슬리퍼", sizes:["240","250","260","270","280","290","300","310"] }
       ];
       const sizeState = { top:"", panties:"", boots:"", slippers:"" };
 
       function storageKey() { return `survey_entries_${currentCohort}`; }
       function loadLocal() { try { return JSON.parse(localStorage.getItem(storageKey()) || "[]"); } catch { return []; } }
       function saveLocal(list) { localStorage.setItem(storageKey(), JSON.stringify(list)); }
+      function getAllEntries() { return hasRemoteSync ? remoteDocs : loadLocal(); }
+      function esc(v) { return String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 
       function classifyRecord(r) {
-        const text = [r.q16_history?.join(" "), r.q31_disease_desc, r.q32_restriction?.join(" "), r.q33_psych, r.q38_lung, r.q40_seasonal_etc].filter(Boolean).join(" ");
+        const text = [r.q16_history?.join(" "), r.q31_disease_desc, r.q32_restriction?.join(" "), r.q33_psych, r.q38_lung, r.q40_seasonal, r.q41_etc_disease].filter(Boolean).join(" ");
         const psych = Boolean((r.q33_psych && r.q33_psych !== "해당없음" && r.q33_psych.includes("정신")) || /정신|우울|공황|불안|수면제|adhd|조현/.test(text));
         const ortho = Boolean((r.q32_restriction || []).some(x => x.includes("정형")) || (r.q33_psych || "").includes("정형") || /정형|골절|디스크|허리|무릎|어깨|인대|수술/.test(text));
         const neuro = Boolean((r.q32_restriction || []).some(x => x.includes("신경")) || (r.q33_psych || "").includes("신경") || r.q39_faint === "O" || /신경|뇌전증|경련|편두통|마비|실신|뇌출혈|뇌경색/.test(text));
-        const disease = Boolean(r.q30_disease_ox === "O" || psych || ortho || neuro || /질환|고혈압|당뇨|심장|천식|기흉|결핵|간염/.test(text));
-        const special = Boolean(psych || ortho || neuro || disease || r.q34_allergy_ox === "O" || (r.q16_history || []).length > 0 || (r.q28_selfharm && r.q28_selfharm !== "해당 사항없음") || (r.q29_crime && r.q29_crime !== "해당없음"));
-        return { psych, ortho, neuro, disease, special };
+        const disease = Boolean(r.q30_disease_ox === "O" || psych || ortho || neuro || (r.q41_etc_disease && !/해당\s*없음|없다/.test(r.q41_etc_disease)));
+        const seasonal = Boolean(r.q40_seasonal && r.q40_seasonal !== "해당없음");
+        const special = Boolean(psych || ortho || neuro || disease || seasonal || r.q34_allergy_ox === "O" || (r.q16_history || []).length > 0 || (r.q28_selfharm && r.q28_selfharm !== "해당 사항없음") || (r.q29_crime && r.q29_crime !== "해당없음"));
+        return { psych, ortho, neuro, disease, seasonal, special };
       }
 
-      function getAllEntries() {
-        return hasRemoteSync ? remoteDocs : loadLocal();
-      }
-
-      function esc(v) {
-        return String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-      }
       function renderCheckboxes(id, items, name) {
         document.getElementById(id).innerHTML = items.map(t => `<label class="opt"><input type="checkbox" name="${name}" value="${esc(t)}" />${esc(t)}</label>`).join("");
       }
@@ -330,7 +363,7 @@
         return {
           cohort: currentCohort,
           unit: document.getElementById("q_unit").value,
-          q1_select_class: document.getElementById("q1_select_class").value,
+          q1_enlist_type: selectedQ1Type,
           q2_platoon: document.getElementById("q2_platoon").value,
           q3_squad: document.getElementById("q3_squad").value,
           q4_number: document.getElementById("q4_number").value.trim(),
@@ -369,20 +402,20 @@
           q37_veg: getRadio("q37_veg"),
           q38_lung: document.getElementById("q38_lung").value,
           q39_faint: getRadio("q39_faint"),
-          q40_seasonal_etc: document.getElementById("q40_seasonal_etc").value.trim(),
+          q40_seasonal: document.getElementById("q40_seasonal").value,
+          q41_etc_disease: document.getElementById("q41_etc_disease").value.trim(),
           sizes: { ...sizeState },
-          q41_patch: document.getElementById("q41_patch").value,
-          q42_gum: document.getElementById("q42_gum").value,
+          q42_patch: document.getElementById("q42_patch").value,
+          q43_gum: document.getElementById("q43_gum").value,
           consent: document.getElementById("consent-check").checked,
-          at: new Date().toLocaleString("ko-KR"),
-          createdAtMs: Date.now()
+          at: new Date().toLocaleString("ko-KR")
         };
       }
 
       function setPage(p) {
         currentPage = Math.max(1, Math.min(4, p));
         document.querySelectorAll(".survey-page").forEach(el => { el.style.display = Number(el.dataset.page) === currentPage ? "block" : "none"; });
-        const labels = ["1 / 4 페이지 · 선택반·신상·택배·계좌","2 / 4 페이지 · 병역·가족·학력·안전·질환","3 / 4 페이지 · 보급품 사이즈","4 / 4 페이지 · 금연보조제·동의"];
+        const labels = ["1 / 4 페이지 · 카테고리 1: 입영·소대·연락처·택배·계좌","2 / 4 페이지 · 카테고리 2~3: 병역·가족·학력·안전·질환","3 / 4 페이지 · 카테고리 4: 보급품 사이즈","4 / 4 페이지 · 금연보조제·개인정보 동의"];
         document.getElementById("page-label").textContent = labels[currentPage - 1];
         document.getElementById("page-progress").style.width = (currentPage * 25) + "%";
         document.getElementById("prev-btn").disabled = currentPage === 1;
@@ -393,25 +426,24 @@
       function setTab(tab) {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
         ["survey","status","admin","pin"].forEach(id => { document.getElementById("panel-" + id).style.display = id === tab ? "block" : "none"; });
-        if (tab === "status") renderStatus();
+        if (tab === "status" && statusUnlockedScope) renderStatus();
         if (tab === "admin" && unlockedScope) renderAdmin();
         if (tab === "pin") renderUnitLinks();
       }
 
       function renderStatus() {
+        if (!statusUnlockedScope) return;
         const list = getAllEntries();
-        document.getElementById("status-cards").innerHTML = ["9","10","11","12"].map(u => {
+        const units = statusUnlockedScope === "ALL" ? ["9","10","11","12"] : [statusUnlockedScope];
+        document.getElementById("status-cards").innerHTML = units.map(u => {
           const rows = list.filter(r => String(r.unit) === u);
-          let psych = 0, ortho = 0, neuro = 0, disease = 0, special = 0;
+          let psych = 0, ortho = 0, neuro = 0, disease = 0, seasonal = 0, special = 0;
           rows.forEach(r => {
             const f = classifyRecord(r);
-            if (f.psych) psych++;
-            if (f.ortho) ortho++;
-            if (f.neuro) neuro++;
-            if (f.disease) disease++;
-            if (f.special) special++;
+            if (f.psych) psych++; if (f.ortho) ortho++; if (f.neuro) neuro++;
+            if (f.disease) disease++; if (f.seasonal) seasonal++; if (f.special) special++;
           });
-          return `<div class="q"><strong>${u}중대</strong> · 제출 <b>${rows.length}</b>명<div class="muted">정신과 ${psych} · 정형 ${ortho} · 신경 ${neuro} · 질환 ${disease} · 특이이력자 ${special}</div></div>`;
+          return `<div class="q"><strong>${u}중대</strong> · 제출 <b>${rows.length}</b>명<div class="muted">정신과 ${psych} · 정형 ${ortho} · 신경 ${neuro} · 질환 ${disease} · 계절질환 ${seasonal} · 특이이력자 ${special}</div></div>`;
         }).join("");
       }
 
@@ -422,8 +454,9 @@
         if (item === "ORTHO") return f.ortho;
         if (item === "NEURO") return f.neuro;
         if (item === "DISEASE") return f.disease;
+        if (item === "SEASONAL") return f.seasonal;
         if (item === "ALLERGY") return r.q34_allergy_ox === "O" || (r.q35_allergy_food || []).some(x => x !== "해당사항없음");
-        if (item === "NICOTINE") return (r.q41_patch && r.q41_patch !== "해당없음") || (r.q42_gum && r.q42_gum !== "해당없음");
+        if (item === "NICOTINE") return (r.q42_patch && r.q42_patch !== "해당없음") || (r.q43_gum && r.q43_gum !== "해당없음");
         return true;
       }
 
@@ -438,9 +471,9 @@
         csvBtn.dataset.rows = JSON.stringify(list);
         const body = list.map(r => {
           const f = classifyRecord(r);
-          return `<tr><td>${esc(r.unit)}중대</td><td>${esc(r.q1_select_class)}</td><td>${esc(r.q2_platoon)}</td><td>${esc(r.q3_squad)}</td><td>${esc(r.q4_number)}</td><td>${esc(r.q5_name)}</td><td>${esc(r.q6_birth)}</td><td>${f.psych?"O":"X"}</td><td>${f.ortho?"O":"X"}</td><td>${f.neuro?"O":"X"}</td><td>${f.disease?"O":"X"}</td><td>${f.special?"O":"X"}</td><td>${esc(r.at || "")}</td></tr>`;
+          return `<tr><td>${esc(r.unit)}중대</td><td>${esc(r.q1_enlist_type)}</td><td>${esc(r.q2_platoon)}</td><td>${esc(r.q3_squad)}</td><td>${esc(r.q4_number)}</td><td>${esc(r.q5_name)}</td><td>${esc(r.q6_birth)}</td><td>${f.psych?"O":"X"}</td><td>${f.ortho?"O":"X"}</td><td>${f.neuro?"O":"X"}</td><td>${f.disease?"O":"X"}</td><td>${f.seasonal?"O":"X"}</td><td>${f.special?"O":"X"}</td><td>${esc(r.at || "")}</td></tr>`;
         }).join("");
-        document.getElementById("admin-table").innerHTML = `<table><thead><tr><th>중대</th><th>선택반</th><th>소대</th><th>분대</th><th>교번</th><th>이름</th><th>생년월일</th><th>정신과</th><th>정형</th><th>신경</th><th>질환</th><th>특이이력자</th><th>제출시각</th></tr></thead><tbody>${body || "<tr><td colspan='13'>조건에 맞는 인원이 없습니다.</td></tr>"}</tbody></table>`;
+        document.getElementById("admin-table").innerHTML = `<table><thead><tr><th>중대</th><th>입영종류</th><th>소대</th><th>분대</th><th>교번</th><th>이름</th><th>생년월일</th><th>정신과</th><th>정형</th><th>신경</th><th>질환</th><th>계절질환</th><th>특이이력자</th><th>제출시각</th></tr></thead><tbody>${body || "<tr><td colspan='14'>조건에 맞는 인원이 없습니다.</td></tr>"}</tbody></table>`;
       }
 
       function renderUnitLinks() {
@@ -448,19 +481,34 @@
         document.getElementById("unit-links").innerHTML = ["9","10","11","12"].map(u => `<div class="q"><strong>${u}중대 전용 링크</strong><div class="link-box">${esc(`${base}?unit=${u}`)}</div></div>`).join("");
       }
 
+      document.getElementById("q1-type-btns").addEventListener("click", e => {
+        const btn = e.target.closest(".q1-btn");
+        if (!btn) return;
+        selectedQ1Type = btn.dataset.val;
+        document.querySelectorAll(".q1-btn").forEach(b => b.classList.toggle("selected", b === btn));
+      });
       document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
       document.getElementById("prev-btn").addEventListener("click", () => setPage(currentPage - 1));
       document.getElementById("next-btn").addEventListener("click", () => setPage(currentPage + 1));
+
       document.getElementById("review-btn").addEventListener("click", () => {
         const data = collectForm();
         const msg = document.getElementById("submit-msg");
-        if (!data.q5_name || !data.q6_birth) { msg.innerHTML = `<span class="err-msg">이름(5번)과 생년월일(6번)을 입력해 주세요.</span>`; setPage(1); return; }
+        if (!data.q1_enlist_type) { msg.innerHTML = `<span class="err-msg">1번 입영종류를 선택해 주세요.</span>`; setPage(1); return; }
+        if (!data.q5_name || !data.q6_birth) { msg.innerHTML = `<span class="err-msg">5번 이름과 6번 생년월일을 입력해 주세요.</span>`; setPage(1); return; }
         if (!data.consent) { msg.innerHTML = `<span class="err-msg">개인정보 수집 및 이용 동의에 체크해 주세요.</span>`; return; }
         msg.textContent = "";
-        document.getElementById("review-summary").innerHTML = `<p><b>중대/선택반/소대/분대/교번:</b> ${esc(data.unit)}중대 · ${esc(data.q1_select_class)} · ${esc(data.q2_platoon)} · ${esc(data.q3_squad)} · ${esc(data.q4_number)}</p><p><b>성명/생년월일:</b> ${esc(data.q5_name)} (${esc(data.q6_birth)})</p><p><b>보급품 사이즈:</b> 상의 ${esc(data.sizes.top)} / 팬티 ${esc(data.sizes.panties)} / 전투화 ${esc(data.sizes.boots)} / 슬리퍼 ${esc(data.sizes.slippers)}</p>`;
+        document.getElementById("review-summary").innerHTML = `
+          <p><b>중대/입영종류:</b> ${esc(data.unit)}중대 · ${esc(data.q1_enlist_type)}</p>
+          <p><b>소대/분대/교번:</b> ${esc(data.q2_platoon)} · ${esc(data.q3_squad)} · ${esc(data.q4_number)}</p>
+          <p><b>성명/생년월일/성:</b> ${esc(data.q5_name)} (${esc(data.q6_birth)}) / 성: ${esc(data.q15_surname)}</p>
+          <p><b>보급품 사이즈:</b> 상의 ${esc(data.sizes.top)} / 팬티 ${esc(data.sizes.panties)} / 전투화 ${esc(data.sizes.boots)} / 슬리퍼 ${esc(data.sizes.slippers)}</p>
+          <p><b>금연보조제:</b> 패치 ${esc(data.q42_patch)} / 껌 ${esc(data.q43_gum)}</p>
+        `;
         document.getElementById("review-modal").classList.add("open");
       });
       document.getElementById("edit-back-btn").addEventListener("click", () => document.getElementById("review-modal").classList.remove("open"));
+
       document.getElementById("confirm-submit-btn").addEventListener("click", async () => {
         const data = collectForm();
         document.getElementById("review-modal").classList.remove("open");
@@ -468,14 +516,11 @@
         if (typeof window.__saveSurveyToFirebase === "function") {
           try {
             const res = await window.__saveSurveyToFirebase(data);
-            if (res?.duplicate) {
-              msg.innerHTML = `<span class="err-msg">이미 제출된 설문입니다. (동일 기수·이름·생년월일 중복 차단)</span>`;
-              return;
-            }
-            msg.innerHTML = `<span class="ok-msg">${esc(data.unit)}중대 ${esc(data.q5_name)}님 설문이 Firebase에 저장되었습니다.</span>`;
+            if (res?.duplicate) { msg.innerHTML = `<span class="err-msg">이미 제출된 설문입니다. (중복 차단)</span>`; return; }
+            msg.innerHTML = `<span class="ok-msg">${esc(data.unit)}중대 ${esc(data.q5_name)}님 설문이 저장되었습니다.</span>`;
             return;
           } catch (err) {
-            msg.innerHTML = `<span class="err-msg">Firebase 저장 오류: ${esc(err.code || err.message)}</span>`;
+            msg.innerHTML = `<span class="err-msg">저장 오류: ${esc(err.code || err.message)}</span>`;
             return;
           }
         }
@@ -483,24 +528,33 @@
         local.unshift(data);
         saveLocal(local);
         msg.innerHTML = `<span class="ok-msg">로컬에 저장되었습니다.</span>`;
+      });
+
+      document.getElementById("status-unlock-btn").addEventListener("click", () => {
+        const pin = document.getElementById("status-pin").value.trim();
+        if (!(pin in pins)) { alert("PIN이 올바르지 않습니다."); return; }
+        statusUnlockedScope = pins[pin];
+        document.getElementById("status-lock").style.display = "none";
+        document.getElementById("status-cards").style.display = "grid";
         renderStatus();
       });
 
       document.getElementById("unlock-btn").addEventListener("click", () => {
         const pin = document.getElementById("admin-pin").value.trim();
-        if (!(pin in pins)) { document.getElementById("admin-filters").style.display = "none"; document.getElementById("submit-msg").innerHTML = `<span class="err-msg">PIN이 올바르지 않습니다.</span>`; return; }
+        if (!(pin in pins)) { document.getElementById("admin-filters").style.display = "none"; alert("PIN이 올바르지 않습니다."); return; }
         unlockedScope = pins[pin];
         document.getElementById("admin-filters").style.display = "block";
         renderAdmin();
       });
       ["filter-unit","filter-platoon","filter-item"].forEach(id => document.getElementById(id).addEventListener("change", renderAdmin));
+
       document.getElementById("csv-btn").addEventListener("click", () => {
         const rows = JSON.parse(document.getElementById("csv-btn").dataset.rows || "[]");
-        const headers = ["기수","중대","선택반","소대","분대","교번","이름","생년월일","정신과","정형","신경","질환","특이이력자","제출시각"];
+        const headers = ["기수","중대","입영종류","소대","분대","교번","이름","생년월일","성","정신과","정형","신경","질환","계절질환","특이이력자","제출시각"];
         const lines = [headers.join(",")];
         rows.forEach(r => {
           const f = classifyRecord(r);
-          const vals = [r.cohort, r.unit+"중대", r.q1_select_class, r.q2_platoon, r.q3_squad, r.q4_number, r.q5_name, r.q6_birth, f.psych?"O":"X", f.ortho?"O":"X", f.neuro?"O":"X", f.disease?"O":"X", f.special?"O":"X", r.at];
+          const vals = [r.cohort, r.unit+"중대", r.q1_enlist_type, r.q2_platoon, r.q3_squad, r.q4_number, r.q5_name, r.q6_birth, r.q15_surname, f.psych?"O":"X", f.ortho?"O":"X", f.neuro?"O":"X", f.disease?"O":"X", f.seasonal?"O":"X", f.special?"O":"X", r.at];
           lines.push(vals.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(","));
         });
         const blob = new Blob(["\uFEFF" + lines.join("\n")], { type:"text/csv;charset=utf-8;" });
@@ -534,12 +588,7 @@
         alert("마스터 PIN이 저장되었습니다.");
       });
 
-      window.__setRemoteDocs = (docs, synced = true) => {
-        hasRemoteSync = synced;
-        remoteDocs = docs;
-        renderStatus();
-        if (unlockedScope) renderAdmin();
-      };
+      window.__setRemoteDocs = (docs, synced = true) => { hasRemoteSync = synced; remoteDocs = docs; renderStatus(); if (unlockedScope) renderAdmin(); };
       window.__getCurrentCohort = () => currentCohort;
 
       renderCheckboxes("q16-opts", Q16_OPTS, "q16_history");
@@ -550,7 +599,6 @@
       document.getElementById("cohort-input").value = currentCohort;
       document.getElementById("cohort-badge").textContent = "기수: " + currentCohort;
       if (initialUnit) { document.getElementById("q_unit").value = initialUnit; document.getElementById("unit-badge").textContent = initialUnit + "중대 전용"; }
-      renderStatus();
     })();
   </script>
 
@@ -604,7 +652,7 @@
       }
 
       window.__bindCohortListener = bind;
-      bind(window.__getCurrentCohort ? window.__getCurrentCohort() : "2026-12기");
+      bind(window.__getCurrentCohort ? window.__getCurrentCohort() : "26-100기");
     } catch (err) {
       statusEl.textContent = `Firebase 초기화 오류(${err.message}) · 로컬 백업 활성`;
     }
