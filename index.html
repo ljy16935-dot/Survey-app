@@ -856,14 +856,23 @@
   });
 
   try {
-    const firebaseConfig = window.__FIREBASE_CONFIG__ || {
-      projectId: "educate-636bb"
+           const firebaseConfig = {
+      apiKey: "AIzaSyB8Woa-Pn3cVmeXVU7VCz38lOYIoaxeaGg",
+      authDomain: "educate-636bb.firebaseapp.com",
+      projectId: "educate-636bb",
+      storageBucket: "educate-636bb.firebasestorage.app",
+      messagingSenderId: "423391992849",
+      appId: "1:423391992849:web:abe78525991c3c918c65b0"
     };
+
 
     if (!firebaseConfig.apiKey || !firebaseConfig.appId) {
       clearTimeout(bootTimer);
       setFbStatus("Firebase 설정 누락 · apiKey/appId 확인 필요", "error");
-    } else {
+      return;
+    }
+
+    
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app);
       const colRef = collection(db, COLLECTION_NAME);
