@@ -126,7 +126,7 @@
           <div class="q"><div class="q-title">17. 신체등급 작성 (선택형)</div><select id="q17_grade"><option value="">선택</option><option>1급</option><option>2급</option><option>3급</option><option>4급</option></select></div>
           <div class="q"><div class="q-title">18. 사회복무요원 중 현역복무 선택 (4급 사유)</div><input id="q18_grade4_reason" type="text" placeholder="17번 4급 선택 시 사유 작성" /></div>
           <div class="q"><div class="q-title">19. 모집분대장 확인 (분대장 면접 합격 인원)</div><div class="opts"><label class="opt"><input type="radio" name="q19_recruit_leader" value="O" />O</label><label class="opt"><input type="radio" name="q19_recruit_leader" value="X" />X</label></div></div>
-          <div class="q"><div class="q-title">20. 동일부대 조사 (쌍둥이, 형제, 동반입대)</div><div class="opts"><label class="opt"><input type="radio" name="q20_same_unit" value="O" />O</label><label class="opt"><input type="radio" name="q20_same_unit" value="X" />X</label></div></div>
+          <div class="q"><div class="q-title">20. 동일부대 조사 (쌍둥이 입대자, 혹은 형제가 입대해있는 경우, 동반입대에 해당하는 인원이 선택)</div><div class="opts"><label class="opt"><input type="radio" name="q20_same_unit" value="O" />O</label><label class="opt"><input type="radio" name="q20_same_unit" value="X" />X</label></div></div>
         </div>
         <div class="q"><div class="q-title">21. 만 28세 이상 고령자 입대</div><div class="opts"><label class="opt"><input type="radio" name="q21_senior" value="O" />O</label><label class="opt"><input type="radio" name="q21_senior" value="X" />X</label></div></div>
         <div class="grid-2">
@@ -267,6 +267,8 @@
             <div class="actions">
               <button type="button" class="primary" id="save-cohort-btn">기수 적용</button>
               <button type="button" class="danger" id="reset-cohort-btn">현재 기수 로컬 초기화</button>
+              <button type="button" class="danger" id="reset-cohort-all-btn">현재 기수 전체 삭제 (Firebase+로컬)</button>
+              <button type="button" class="danger" id="reset-unit-cohort-btn">선택 중대만 삭제</button>
             </div>
           </div>
           <div class="q">
@@ -648,6 +650,42 @@
         document.getElementById("unit-links").innerHTML = units.map(u => `<div class="q"><strong>${u}중대 전용 링크</strong><div class="link-box">${esc(`${base}?unit=${u}`)}</div></div>`).join("");
       }
 
+      async function runBulkReset(targetUnit) {
+        if (parseScope(pinTabUnlockedScope).unit !== "ALL") {
+          alert("전체 관리자 비밀번호로 로그인한 경우에만 일괄 삭제할 수 있습니다.");
+          return;
+        }
+        const scopeLabel = targetUnit === "ALL" ? `${currentCohort} 전체 중대` : `${currentCohort} ${targetUnit}중대`;
+        const typed = prompt(`${scopeLabel} 설문 데이터를 모두 삭제합니다.\n계속하려면 기수명(${currentCohort})을 정확히 입력하세요.`);
+        if (typed !== currentCohort) {
+          alert("기수명이 일치하지 않아 취소되었습니다.");
+          return;
+        }
+
+        let remoteDeleted = 0;
+        if (typeof window.__deleteCohortSurveysFromFirebase === "function") {
+          try {
+            remoteDeleted = await window.__deleteCohortSurveysFromFirebase(currentCohort, targetUnit);
+          } catch (err) {
+            alert(`Firebase 삭제 오류: ${err.code || err.message}`);
+            return;
+          }
+        }
+
+        const local = loadLocal();
+        const remaining = targetUnit === "ALL"
+          ? []
+          : local.filter(r => String(r.unit) !== String(targetUnit));
+        saveLocal(remaining);
+
+        if (targetUnit === "ALL") remoteDocs = [];
+        else remoteDocs = remoteDocs.filter(r => String(r.unit) !== String(targetUnit));
+
+        renderStatus();
+        if (unlockedScope) renderAdmin();
+        alert(`${scopeLabel} 초기화 완료 (Firebase ${remoteDeleted}건 삭제).`);
+      }
+
       document.getElementById("unit-quick-btns").addEventListener("click", e => { const btn = e.target.closest(".unit-filter-btn"); if (!btn || parseScope(unlockedScope).unit !== "ALL") return; document.getElementById("filter-unit").value = btn.dataset.unit; renderAdmin(); });
       document.getElementById("q1-type-btns").addEventListener("click", e => { const btn = e.target.closest(".q1-btn"); if (!btn) return; selectedQ1Type = btn.dataset.val; document.querySelectorAll(".q1-btn").forEach(b => b.classList.toggle("selected", b === btn)); });
       document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
@@ -742,6 +780,11 @@
         if (!confirm(`${currentCohort} 로컬 데이터를 초기화할까요?`)) return;
         localStorage.removeItem(storageKey()); renderStatus(); if (unlockedScope) renderAdmin();
       });
+      document.getElementById("reset-cohort-all-btn").addEventListener("click", () => runBulkReset("ALL"));
+      document.getElementById("reset-unit-cohort-btn").addEventListener("click", () => {
+        const unit = document.getElementById("target-unit-pin").value;
+        runBulkReset(unit);
+      });
       document.getElementById("save-unit-pin-btn").addEventListener("click", () => {
         const unit = document.getElementById("target-unit-pin").value;
         const platoon = document.getElementById("target-platoon-pin").value;
@@ -772,58 +815,10 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const statusEl = document.getElementById("fb-status");
     const firebaseConfig = {
       apiKey: "AIzaSyB8Woa-Pn3cVmeXVU7VCz38lOYIoaxeaGg",
       authDomain: "educate-636bb.firebaseapp.com",
-      projectId: "educate-636bb",
-      storageBucket: "educate-636bb.firebasestorage.app",
-      messagingSenderId: "842450592154",
-      appId: "1:842450592154:web:8300e7f34e3e370a835e3a"
-    };
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-      const colRef = collection(db, "recruit_surveys");
-      let unsub = null;
-
-      function buildDocId(item) {
-        const cohort = String(item.cohort || "").trim();
-        const name = String(item.q5_name || "").trim();
-        const birth = String(item.q6_birth || "").replace(/\s+/g, "");
-        return `${cohort}_${name}_${birth}`.replace(/[\/.#$\[\]]/g, "_");
-      }
-
-      window.__saveSurveyToFirebase = async (item) => {
-        const docId = buildDocId(item);
-        const ref = doc(db, "recruit_surveys", docId);
-        const snap = await getDoc(ref);
-        if (snap.exists()) return { duplicate: true };
-        await setDoc(ref, { ...item, dedupKey: docId });
-        return { duplicate: false, id: docId };
-      };
-
-      function bind(cohort) {
-        if (unsub) unsub();
-        const qRef = query(colRef, where("cohort", "==", cohort));
-        unsub = onSnapshot(qRef, (snap) => {
-          statusEl.textContent = `Firebase(educate-636bb) 실시간 연결됨 · ${cohort}`;
-          const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          window.__setRemoteDocs?.(docs, true);
-        }, (err) => {
-          statusEl.textContent = `Firebase 오류(${err.code || err.message}) · 로컬 백업 활성`;
-          window.__setRemoteDocs?.([], false);
-        });
-      }
-
-      window.__bindCohortListener = bind;
-      bind(window.__getCurrentCohort ? window.__getCurrentCohort() : "26-100기");
-    } catch (err) {
-      statusEl.textContent = `Firebase 초기화 오류(${err.message}) · 로컬 백업 활성`;
-    }
-  </script>
-</body>
-</html>
+      projectId
