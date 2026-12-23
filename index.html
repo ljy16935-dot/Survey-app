@@ -51,6 +51,10 @@
 </head>
 <body>
   <div class="wrap">
+    <div id="kakaotalk-banner" class="alert-box" style="display:none;margin-bottom:14px;">
+      <strong>카카오톡 내장 브라우저 안내:</strong> 엑셀(CSV) 다운로드와 브라우저별 PIN 저장은 카카오톡 내장 브라우저에서 제한될 수 있습니다. 우측 상단 메뉴에서 <strong>다른 브라우저로 열기(Chrome)</strong>를 눌러 이용해 주세요.
+    </div>
+
     <div class="card">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
         <div>
@@ -196,11 +200,16 @@
     <!-- 관리자 전용 중대별 실시간 현황 -->
     <div id="panel-status" class="card" style="display:none;">
       <h2>중대별 실시간 현황</h2>
+      <div class="q-hint">자신의 중대 비밀번호(또는 소대·전체 비밀번호)를 입력해야 해당 범위의 실시간 현황이 표시됩니다. 탭을 벗어나면 자동으로 다시 잠깁니다.</div>
       <div id="status-lock" class="grid-2">
-        <input id="status-pin" type="password" placeholder="비밀번호 입력" autocomplete="off" />
+        <input id="status-pin" type="password" placeholder="중대/소대 비밀번호 입력" autocomplete="off" />
         <button type="button" class="primary" id="status-unlock-btn">확인</button>
       </div>
       <div id="status-content" style="display:none;margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge" id="status-scope-badge">조회 범위</span>
+          <button type="button" class="secondary" id="status-lock-btn">다시 잠금</button>
+        </div>
         <div id="status-cards" class="grid-2"></div>
         <div id="status-alerts" style="margin-top:12px;"></div>
       </div>
@@ -312,6 +321,11 @@
 
   <script>
     (function () {
+      if (/KAKAOTALK/i.test(navigator.userAgent || "")) {
+        const banner = document.getElementById("kakaotalk-banner");
+        if (banner) banner.style.display = "block";
+      }
+
       const params = new URLSearchParams(location.search);
       const initialUnit = ["9","10","11","12"].includes(params.get("unit")) ? params.get("unit") : "";
       let currentCohort = localStorage.getItem("survey_cohort_v1") || "26-100기";
@@ -408,6 +422,19 @@
         const [unit, platoon = "ALL"] = String(scope).split(":");
         return { unit, platoon };
       }
+      function formatScopeLabel(scope) {
+        const { unit, platoon } = parseScope(scope);
+        if (unit === "ALL") return "전체 중대 (9~12중대)";
+        return platoon === "ALL" ? `${unit}중대 전용` : `${unit}중대 · ${platoon}`;
+      }
+
+      function lockStatusPanel() {
+        statusUnlockedScope = null;
+        document.getElementById("status-lock").style.display = "grid";
+        document.getElementById("status-content").style.display = "none";
+        document.getElementById("status-cards").innerHTML = "";
+        document.getElementById("status-alerts").innerHTML = "";
+      }
 
       function classifyRecord(r) {
         const text = [r.q16_history?.join(" "), r.q31_disease_desc, r.q32_restriction?.join(" "), r.q33_psych, r.q38_lung, r.q40_seasonal, r.q41_etc_disease].filter(Boolean).join(" ");
@@ -480,6 +507,7 @@
       }
 
       function setTab(tab) {
+        if (tab !== "status") lockStatusPanel();
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
         ["survey","status","admin","pin"].forEach(id => { document.getElementById("panel-" + id).style.display = id === tab ? "block" : "none"; });
         if (tab === "status" && statusUnlockedScope) renderStatus();
@@ -490,6 +518,7 @@
       function renderStatus() {
         if (!statusUnlockedScope) return;
         const { unit: lockUnit, platoon: lockPlatoon } = parseScope(statusUnlockedScope);
+        document.getElementById("status-scope-badge").textContent = `조회 범위: ${formatScopeLabel(statusUnlockedScope)}`;
         const list = getAllEntries();
         const units = lockUnit === "ALL" ? ["9","10","11","12"] : [lockUnit];
         const scopedRows = list.filter(r => units.includes(String(r.unit)) && (lockPlatoon === "ALL" || r.q2_platoon === lockPlatoon));
@@ -722,14 +751,16 @@
       });
 
       document.getElementById("status-unlock-btn").addEventListener("click", () => {
-        const pin = document.getElementById("status-pin").value.trim();
+        const input = document.getElementById("status-pin");
+        const pin = input.value.trim();
         if (!(pin in pins)) { alert("비밀번호가 올바르지 않습니다."); return; }
         statusUnlockedScope = pins[pin];
-        document.getElementById("status-pin").value = "";
+        input.value = "";
         document.getElementById("status-lock").style.display = "none";
         document.getElementById("status-content").style.display = "block";
         renderStatus();
       });
+      document.getElementById("status-lock-btn").addEventListener("click", lockStatusPanel);
 
       document.getElementById("unlock-btn").addEventListener("click", () => {
         const pin = document.getElementById("admin-pin").value.trim();
@@ -771,11 +802,15 @@
         });
         const blob = new Blob(["\uFEFF" + lines.join("\n")], { type:"text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
+        const safeCohort = String(currentCohort || "cohort").replace(/[^A-Za-z0-9_-]/g, "_");
+        const unitVal = document.getElementById("filter-unit").value || "ALL";
         const a = document.createElement("a");
         a.href = url;
-        a.download = `입영설문_전체문항_${currentCohort}_${document.getElementById("filter-unit").value}.csv`;
+        a.download = `survey_${safeCohort}_${unitVal}.csv`;
+        document.body.appendChild(a);
         a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
       });
 
       document.getElementById("save-cohort-btn").addEventListener("click", () => {
@@ -897,3 +932,4 @@
   </script>
 </body>
 </html>
+
