@@ -1,257 +1,843 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>육군훈련소 입영 설문조사 (9~12중대)</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: #f4f6f9; color: #111827; }
-    .card { max-width: 720px; margin: 0 auto 14px; background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-    button { border: 1px solid #cbd5e1; background: #fff; color: #111827; padding: 9px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    button.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-    .row { display: grid; gap: 10px; margin: 10px 0; }
-    input, select { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
-    .status { font-size: 14px; color: #334155; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --primary: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --ok: #15803d;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15,23,42,.06); }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    h2 { margin: 0 0 12px; font-size: 18px; border-left: 4px solid var(--primary); padding-left: 10px; }
+    h3 { margin: 16px 0 8px; font-size: 15px; color: var(--primary); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .badge { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; margin-right: 6px; }
+    .tabs, .pager, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    button { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 9px 13px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    button.active, button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.secondary { background: var(--primary-soft); color: var(--primary); border-color: #93c5fd; }
+    button.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .q { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fafbfd; }
+    .q-title { font-weight: 700; margin-bottom: 6px; }
+    .q-hint { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    input[type="text"], input[type="password"], input[type="tel"], select, textarea {
+      width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; background: #fff;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; padding: 7px 11px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .size-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+    .size-btn { padding: 8px 4px; font-size: 13px; text-align: center; }
+    .size-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .progress { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .progress > div { height: 100%; background: var(--primary); transition: width .2s; }
+    .notice { border: 1px solid #fde68a; background: #fffbeb; color: #78350f; border-radius: 10px; padding: 12px; font-size: 13px; }
+    .ok-msg { color: var(--ok); font-weight: 700; }
+    .err-msg { color: #b91c1c; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { border: 1px solid #e2e8f0; padding: 7px 8px; text-align: left; }
+    th { background: #f1f5f9; }
+    .table-wrap { overflow-x: auto; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 14px; max-width: 700px; width: 100%; max-height: 85vh; overflow: auto; padding: 18px; }
+    .link-box { font-family: ui-monospace, monospace; font-size: 12px; background: #f1f5f9; padding: 8px 10px; border-radius: 8px; word-break: break-all; }
   </style>
 </head>
 <body>
+<div class="wrap">
   <div class="card">
-    <h1 style="margin:0 0 6px;font-size:22px;">육군훈련소 입영 설문조사</h1>
-    <div id="fb-status" class="status">Firebase(educate-636bb) 연결 확인 중...</div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+      <div>
+        <span class="badge" id="unit-badge">전체 중대 (9~12중대)</span>
+        <span class="badge" id="cohort-badge">기수: 2026-12기</span>
+      </div>
+      <div class="muted" id="fb-status">Firebase(educate-636bb) 연결 확인 중...</div>
+    </div>
+    <h1>육군훈련소 입영 설문조사</h1>
+    <div class="muted">1~42번 문항 · 보급품 사이즈 · 금연보조제 · 개인정보 동의 · 제출 전 검토/수정 지원</div>
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="survey">훈련병 설문 입력</button>
       <button type="button" class="tab-btn" data-tab="status">중대별 실시간 현황</button>
       <button type="button" class="tab-btn" data-tab="admin">관리자 선별 조회·엑셀</button>
-      <button type="button" class="tab-btn" data-tab="pin">기수 재사용·PIN 설정</button>
+      <button type="button" class="tab-btn" data-tab="pin">중대 분배·기수 재사용·PIN</button>
     </div>
   </div>
 
+  <!-- TAB 1: 설문 -->
   <div id="panel-survey" class="card">
-    <h2 style="margin:0 0 10px;font-size:18px;">설문 입력</h2>
-    <div class="row">
-      <label>중대
-        <select id="unit">
-          <option value="9">9중대</option>
-          <option value="10">10중대</option>
-          <option value="11">11중대</option>
-          <option value="12">12중대</option>
+    <div class="progress"><div id="page-progress" style="width:25%;"></div></div>
+    <div class="muted" id="page-label">1 / 4 페이지 · 기본 신상·택배·계좌</div>
+
+    <!-- Page 1 -->
+    <div class="survey-page" data-page="1">
+      <h2>1페이지 · 입영정보, 소대/분대, 연락처, 택배, 계좌</h2>
+      <div class="q">
+        <div class="q-title">1. 입영종류 확인 (선택형)</div>
+        <div class="opts" id="q1-opts"></div>
+        <div id="q1-extra" style="margin-top:8px;display:none;"></div>
+      </div>
+      <div class="grid-2">
+        <div class="q">
+          <div class="q-title">2. 소대를 선택하세요</div>
+          <select id="q2_platoon"><option value="">선택</option><option>1소대</option><option>2소대</option><option>3소대</option><option>4소대</option></select>
+        </div>
+        <div class="q">
+          <div class="q-title">3. 분대를 선택하세요</div>
+          <select id="q3_squad"><option value="">선택</option><option>1분대</option><option>2분대</option><option>3분대</option><option>4분대</option><option>5분대</option></select>
+        </div>
+        <div class="q">
+          <div class="q-title">4. 교번을 작성하세요</div>
+          <input id="q4_number" type="text" placeholder="예시: 001" />
+        </div>
+        <div class="q">
+          <div class="q-title">5. 이름을 작성하세요</div>
+          <input id="q5_name" type="text" placeholder="예시: 홍길동" />
+        </div>
+        <div class="q">
+          <div class="q-title">6. 생년월일을 작성하세요</div>
+          <input id="q6_birth" type="text" maxlength="6" placeholder="주민등록 앞자리 6자리 (예: 050101)" />
+        </div>
+        <div class="q">
+          <div class="q-title">중대 확인 (분배 링크 자동 적용)</div>
+          <select id="q_unit"><option value="9">9중대</option><option value="10">10중대</option><option value="11">11중대</option><option value="12">12중대</option></select>
+        </div>
+      </div>
+      <div class="q">
+        <div class="q-title">7. 택배 받을 주소를 입력해주세요</div>
+        <div class="q-hint">입소 이후 짐을 택배로 보내야 합니다. (예시: 논산시 00읍 00로 00아파트 101동 000호)</div>
+        <input id="q7_addr" type="text" placeholder="논산시 ..." />
+      </div>
+      <div class="grid-2">
+        <div class="q"><div class="q-title">8. 택배 받는 사람의 이름</div><input id="q8_recv_name" type="text" placeholder="예시: 홍길동" /></div>
+        <div class="q"><div class="q-title">9. 택배 받는 사람과의 관계</div><input id="q9_recv_rel" type="text" placeholder="아버지, 어머니, 누나, 형 등" /></div>
+        <div class="q"><div class="q-title">10. 택배 받는 분의 핸드폰 번호</div><input id="q10_recv_phone" type="tel" placeholder="010-0000-0000" /></div>
+        <div class="q"><div class="q-title">11. 본인의 핸드폰 번호</div><input id="q11_my_phone" type="tel" placeholder="010-0000-0000" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="q">
+          <div class="q-title">12. 급여를 받을 은행 (선택형)</div>
+          <select id="q12_bank">
+            <option value="">선택</option>
+            <option>신한은행</option><option>국민은행</option><option>기업은행</option><option>하나은행</option><option>우체국</option>
+          </select>
+        </div>
+        <div class="q">
+          <div class="q-title">13. 은행계좌번호 (- 포함 작성)</div>
+          <input id="q13_account" type="text" placeholder="예: 110-123-456789" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Page 2 -->
+    <div class="survey-page" data-page="2" style="display:none;">
+      <h2>2페이지 · 병역·가족·학력·안전·질환</h2>
+      <div class="grid-2">
+        <div class="q">
+          <div class="q-title">14. 개명 여부 (입대 전 이름 변경)</div>
+          <div class="opts" data-radio="q14_renamed"><label class="opt"><input type="radio" name="q14_renamed" value="O" />O</label><label class="opt"><input type="radio" name="q14_renamed" value="X" />X</label></div>
+        </div>
+        <div class="q">
+          <div class="q-title">15. 자신의 성</div>
+          <input id="q15_surname" type="text" placeholder="예시: 이/Lee" />
+        </div>
+      </div>
+      <div class="q">
+        <div class="q-title">16. 특이이력 (복수선택 가능)</div>
+        <div class="opts" id="q16-opts"></div>
+      </div>
+      <div class="grid-2">
+        <div class="q">
+          <div class="q-title">17. 신체등급 (선택형)</div>
+          <select id="q17_grade"><option value="">선택</option><option>1급</option><option>2급</option><option>3급</option><option>4급</option></select>
+        </div>
+        <div class="q">
+          <div class="q-title">18. 4급 현역복무 선택 사유 (17번 4급 해당 시)</div>
+          <input id="q18_grade4_reason" type="text" placeholder="4급 받은 사유 작성" />
+        </div>
+        <div class="q">
+          <div class="q-title">19. 모집분대장 확인 (면접 합격 인원)</div>
+          <div class="opts"><label class="opt"><input type="radio" name="q19_recruit_leader" value="O" />O</label><label class="opt"><input type="radio" name="q19_recruit_leader" value="X" />X</label></div>
+        </div>
+        <div class="q">
+          <div class="q-title">20. 동일부대 조사 (쌍둥이·형제·동반입대)</div>
+          <div class="opts"><label class="opt"><input type="radio" name="q20_same_unit" value="O" />O</label><label class="opt"><input type="radio" name="q20_same_unit" value="X" />X</label></div>
+        </div>
+      </div>
+      <div class="q">
+        <div class="q-title">21. 만 28세 이상 고령자 입대</div>
+        <div class="opts"><label class="opt"><input type="radio" name="q21_senior" value="O" />O</label><label class="opt"><input type="radio" name="q21_senior" value="X" />X</label></div>
+      </div>
+      <div class="grid-2">
+        <div class="q">
+          <div class="q-title">22. 가족구성원 확인</div>
+          <select id="q22_family">
+            <option value="">선택</option>
+            <option>양친</option><option>편부(사고사, 질병사)</option><option>편모(사고사, 질병사)</option>
+            <option>다문화가정</option><option>편부(이혼)</option><option>편모(이혼)</option><option>고아</option>
+          </select>
+        </div>
+        <div class="q">
+          <div class="q-title">23. 다문화가정 상세 (해당 시)</div>
+          <input id="q23_multicultural" type="text" placeholder="예시: 베트남/ 모" />
+        </div>
+        <div class="q">
+          <div class="q-title">24. 가족과의 관계</div>
+          <select id="q24_family_rel"><option value="">선택</option><option>화목</option><option>보통</option><option>불편</option><option>불행</option></select>
+        </div>
+        <div class="q">
+          <div class="q-title">25. 최종학력 확인</div>
+          <select id="q25_edu">
+            <option value="">선택</option>
+            <option>중졸, 중퇴</option><option>고등학교 자퇴</option><option>고등학교 졸업</option>
+            <option>전문대학교 재학중</option><option>전문대학교 졸업</option>
+            <option>4년제 대학교 재학중</option><option>4년제 대학교 졸업</option><option>대학원 이상</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="q">
+          <div class="q-title">26. 대인관계 (의지할 친구가 있으면 나쁨 아님)</div>
+          <select id="q26_social"><option value="">선택</option><option>좋음</option><option>보통</option><option>나쁨</option><option>매우나쁨</option></select>
+        </div>
+        <div class="q">
+          <div class="q-title">27. 학교폭력 가해자·피해자 확인</div>
+          <select id="q27_violence"><option value="">선택</option><option>해당없음</option><option>가해자</option><option>피해자</option></select>
+        </div>
+        <div class="q">
+          <div class="q-title">28. 자살 혹은 자해 경험</div>
+          <select id="q28_selfharm">
+            <option value="">선택</option>
+            <option>해당 사항없음</option><option>자해생각</option><option>자해시도</option>
+            <option>자살생각</option><option>자살시도</option><option>현재 자살 및 자해 생각 있음</option>
+          </select>
+        </div>
+        <div class="q">
+          <div class="q-title">29. 범죄 처벌 사실</div>
+          <select id="q29_crime"><option value="">선택</option><option>해당없음</option><option>집행유예/금고/조사/수감</option></select>
+        </div>
+      </div>
+
+      <h3>건강·질환·알레르기 (30~40번)</h3>
+      <div class="q">
+        <div class="q-title">30. 질환 여부 확인 (정신과·신경과·심장질환·뇌질환·고혈압 처방)</div>
+        <div class="opts"><label class="opt"><input type="radio" name="q30_disease_ox" value="O" />O</label><label class="opt"><input type="radio" name="q30_disease_ox" value="X" />X</label></div>
+      </div>
+      <div class="q">
+        <div class="q-title">31. 자신의 질환 작성 (없으면 "없음")</div>
+        <input id="q31_disease_desc" type="text" placeholder="기타 질환 및 약 복용 여부 포함" />
+      </div>
+      <div class="q">
+        <div class="q-title">32. 훈련제한 사항 확인 (복수선택 가능)</div>
+        <div class="opts" id="q32-opts"></div>
+      </div>
+      <div class="q">
+        <div class="q-title">33. 향정신성 약 복용·정신과 진료 여부</div>
+        <select id="q33_psych">
+          <option value="">선택</option>
+          <option>해당없음</option><option>진통제로 복용중(정형·신경)</option>
+          <option>약 복용중 (정신과 진료 받은 인원)</option><option>약 미복용(정신과 진료 받은 인원)</option>
+          <option>정신과 진료 실시</option>
         </select>
-      </label>
-      <label>이름 <input id="name" type="text" placeholder="홍길동" /></label>
-      <label>생년월일 <input id="serial" type="text" placeholder="예: 050101" /></label>
-      <button type="button" class="active" id="submit-btn">제출하기</button>
-      <div id="submit-msg" class="status"></div>
+      </div>
+      <div class="q">
+        <div class="q-title">34. 음식 알레르기 여부 (대체식 지급용)</div>
+        <div class="opts"><label class="opt"><input type="radio" name="q34_allergy_ox" value="O" />O</label><label class="opt"><input type="radio" name="q34_allergy_ox" value="X" />X</label></div>
+      </div>
+      <div class="q">
+        <div class="q-title">35. 알레르기 유발 음식 (복수선택)</div>
+        <div class="opts" id="q35-opts"></div>
+      </div>
+      <div class="q">
+        <div class="q-title">36. 알레르기 증상 (복수선택)</div>
+        <div class="opts" id="q36-opts"></div>
+      </div>
+      <div class="grid-2">
+        <div class="q">
+          <div class="q-title">37. 채식주의자 확인</div>
+          <div class="opts"><label class="opt"><input type="radio" name="q37_veg" value="O" />O</label><label class="opt"><input type="radio" name="q37_veg" value="X" />X</label></div>
+        </div>
+        <div class="q">
+          <div class="q-title">38. 현재 또는 과거 기흉·천식 여부</div>
+          <select id="q38_lung">
+            <option value="">선택</option>
+            <option>해당사항없음</option><option>기흉</option><option>천식</option>
+            <option>기흉(약 복용)</option><option>천식(약 복용), 네뷸라이저 사용</option>
+          </select>
+        </div>
+        <div class="q">
+          <div class="q-title">39. 최근 5년 이내 실신 경험</div>
+          <div class="opts"><label class="opt"><input type="radio" name="q39_faint" value="O" />O</label><label class="opt"><input type="radio" name="q39_faint" value="X" />X</label></div>
+        </div>
+        <div class="q">
+          <div class="q-title">40. 계절질환 및 기타 질환</div>
+          <input id="q40_seasonal_etc" type="text" placeholder="열탈진/열사병/동상/동창/고혈압/저혈압/다한증/수전증 또는 해당없음" />
+        </div>
+      </div>
     </div>
+
+    <!-- Page 3 -->
+    <div class="survey-page" data-page="3" style="display:none;">
+      <h2>3페이지 · 보급품 사이즈 확인</h2>
+      <div id="size-containers"></div>
+    </div>
+
+    <!-- Page 4 -->
+    <div class="survey-page" data-page="4" style="display:none;">
+      <h2>4페이지 · 금연보조제 및 개인정보 동의</h2>
+      <div class="q">
+        <div class="q-title">41. 니코틴 패치 (1단계: 20개비 이상 / 2단계: 20개비 정도 / 3단계: 20개비 이하)</div>
+        <select id="q41_patch">
+          <option value="">선택</option>
+          <option>해당없음</option><option>1단계</option><option>2단계</option><option>3단계</option>
+        </select>
+      </div>
+      <div class="q">
+        <div class="q-title">42. 니코틴 껌</div>
+        <select id="q42_gum">
+          <option value="">선택</option>
+          <option>해당없음</option><option>1단계</option><option>2단계</option><option>3단계</option>
+        </select>
+      </div>
+      <div class="notice">
+        <strong>안내 및 개인정보 수집·이용 동의</strong><br/>
+        입소 후 모든 행정·보급 처리는 본 설문을 바탕으로 진행되며, 잘못된 정보 입력으로 발생하는 불이익은 본인에게 있습니다.<br/>
+        · 수집 항목: 성명, 핸드폰 번호, 질환, 생년월일 (및 선택 응답)<br/>
+        · 이용 목적: 훈련병 신상 파악, 초도물품 지급<br/>
+        · 보유·이용 기간: 전속 전날까지 활용
+        <div style="margin-top:8px;">
+          <label class="opt"><input type="checkbox" id="consent-check" /> 개인정보 수집 및 이용에 동의합니다.</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="pager">
+      <button type="button" id="prev-btn" disabled>이전 페이지</button>
+      <button type="button" class="secondary" id="next-btn">다음 페이지</button>
+      <button type="button" class="primary" id="review-btn" style="display:none;">제출 전 검토·수정하기</button>
+    </div>
+    <div id="submit-msg" class="muted" style="margin-top:8px;"></div>
   </div>
 
+  <!-- TAB 2: 실시간 현황 -->
   <div id="panel-status" class="card" style="display:none;">
-    <h2 style="margin:0 0 10px;font-size:18px;">중대별 실시간 현황</h2>
-    <div id="status-summary"></div>
+    <h2>중대별 실시간 현황</h2>
+    <div id="status-cards" class="grid-2"></div>
   </div>
 
+  <!-- TAB 3: 관리자 -->
   <div id="panel-admin" class="card" style="display:none;">
-    <h2 style="margin:0 0 10px;font-size:18px;">관리자 선별 조회·엑셀</h2>
-    <div class="row">
-      <input id="admin-pin" type="password" placeholder="PIN 입력 (마스터 0000 / 중대 0900~1200)" />
-      <button type="button" class="active" id="unlock-btn">조회 열기</button>
-      <button type="button" id="csv-btn" disabled>CSV(엑셀) 다운로드</button>
+    <h2>관리자 선별 조회·엑셀</h2>
+    <div class="grid-2">
+      <input id="admin-pin" type="password" placeholder="PIN 입력 (기본 마스터 0000 / 중대 0900~1200)" />
+      <div class="actions" style="margin:0;">
+        <button type="button" class="primary" id="unlock-btn">조회 열기</button>
+        <button type="button" id="csv-btn" disabled>엑셀(CSV) 다운로드</button>
+      </div>
     </div>
-    <div id="admin-table"></div>
+    <div id="admin-filters" style="display:none;margin-top:12px;">
+      <div class="grid-2">
+        <select id="filter-unit"><option value="ALL">전체 중대</option><option value="9">9중대</option><option value="10">10중대</option><option value="11">11중대</option><option value="12">12중대</option></select>
+        <select id="filter-platoon"><option value="ALL">전체 소대</option><option>1소대</option><option>2소대</option><option>3소대</option><option>4소대</option></select>
+        <select id="filter-item">
+          <option value="ALL">문항 필터: 전체 인원</option>
+          <option value="SENIOR">21. 고령자(O)</option>
+          <option value="RENAMED">14. 개명(O)</option>
+          <option value="GRADE4">17. 신체등급 4급</option>
+          <option value="LEADER">19. 모집분대장(O)</option>
+          <option value="SAME_UNIT">20. 동일부대(O)</option>
+          <option value="RISK">28·29. 자살/자해·범죄 해당</option>
+          <option value="DISEASE">30·31. 질환/진료 해당</option>
+          <option value="ALLERGY">34·35. 알레르기 해당</option>
+          <option value="NICOTINE">41·42. 금연보조제 신청</option>
+        </select>
+      </div>
+      <div class="table-wrap" id="admin-table"></div>
+    </div>
   </div>
 
+  <!-- TAB 4: 중대 분배 / 기수 재사용 / PIN -->
   <div id="panel-pin" class="card" style="display:none;">
-    <h2 style="margin:0 0 10px;font-size:18px;">기수 재사용·PIN 설정</h2>
-    <p class="status">기본 PIN: 마스터 0000, 9~12중대 0900 / 1000 / 1100 / 1200</p>
-    <button type="button" id="clear-btn">로컬 테스트 데이터 초기화</button>
+    <h2>중대별 앱 분배 링크 · 기수 재사용 · PIN 설정</h2>
+    <div class="grid-2">
+      <div class="q">
+        <div class="q-title">기수 코드 (재사용 시 변경)</div>
+        <input id="cohort-input" type="text" value="2026-12기" />
+        <div class="actions">
+          <button type="button" class="primary" id="save-cohort-btn">기수 적용</button>
+          <button type="button" class="danger" id="reset-cohort-btn">현재 기수 로컬 초기화</button>
+        </div>
+      </div>
+      <div class="q">
+        <div class="q-title">관리자 PIN 변경 (브라우저 저장)</div>
+        <input id="new-master-pin" type="text" placeholder="새 마스터 PIN (기본 0000)" />
+        <button type="button" class="secondary" style="margin-top:8px;" id="save-pin-btn">PIN 저장</button>
+      </div>
+    </div>
+    <h3>중대별 분배 URL (4개)</h3>
+    <div id="unit-links" class="grid-2"></div>
   </div>
+</div>
 
-  <script>
-    const LOCAL_KEY = "recruit_surveys_local_v1";
-    let records = loadLocal();
-    let unlockedUnit = null;
+<!-- 제출 전 검토·수정 모달 -->
+<div class="modal-backdrop" id="review-modal">
+  <div class="modal">
+    <h2 style="margin-top:0;">제출 전 입력 내용 검토</h2>
+    <div class="muted">잘못된 항목이 있으면 <strong>수정하기</strong>를 눌러 바로 고칠 수 있습니다.</div>
+    <div id="review-summary" style="margin:12px 0;font-size:13px;"></div>
+    <div class="actions">
+      <button type="button" id="edit-back-btn">수정하기</button>
+      <button type="button" class="primary" id="confirm-submit-btn">최종 제출</button>
+    </div>
+  </div>
+</div>
 
-    function loadLocal() {
+<script>
+(function () {
+  const PROJECT_ID = "educate-636bb";
+  const params = new URLSearchParams(location.search);
+  const initialUnit = ["9","10","11","12"].includes(params.get("unit")) ? params.get("unit") : "";
+  let currentCohort = localStorage.getItem("survey_cohort_v1") || "2026-12기";
+  let pins = JSON.parse(localStorage.getItem("survey_pins_v1") || '{"0000":"ALL","0900":"9","1000":"10","1100":"11","1200":"12"}');
+  let unlockedScope = null;
+  let currentPage = 1;
+  let remoteDocs = [];
+
+  const Q1_OPTS = [
+    "일반병(기술행정 - 날짜 선택)",
+    "모집병(특기선택·면접·날짜 지정)",
+    "카투사",
+    "상무체육부대"
+  ];
+  const Q16_OPTS = ["재입영자", "군 간부후보생", "상무체육출신", "국외영주권/시민권", "입대전 직업소유"];
+  const Q32_OPTS = [
+    "해당없음",
+    "정형외과 - 1개월 이내 골절/손상",
+    "외과·흉부·피부 - 1개월 이내 복부/흉부 수술",
+    "비뇨(성병) O",
+    "신경외과 - 뇌출혈/뇌경색/뇌혈관/뇌종양/간질"
+  ];
+  const Q35_OPTS = ["해당사항없음","계란","우유","유제품","땅콩","견과류(아몬드·호두)","갑각류(새우)","갑각류(게)","갑각류(조개)","생선","밀","콩","과일"];
+  const Q36_OPTS = ["해당사항없음","두드러기","가려움","복통","설사","구토","호흡곤란","입술·얼굴 붓기"];
+  const SIZE_SPECS = [
+    { key: "top", label: "런닝·반팔·활동복 상의", sizes: ["90S","95S","100M","105L","110XL","115XXL","120XXXL","125XXXXL"] },
+    { key: "panties", label: "팬티", sizes: ["95S","100M","105L","110XL","115XXL","120XXXL","125XXXXL"] },
+    { key: "boots", label: "전투화·활동화 (mm)", sizes: ["240","245","250","255","260","265","270","275","280","285","290","300","305","310"] },
+    { key: "slippers", label: "슬리퍼 (mm)", sizes: ["240","250","260","270","280","290","300","310"] }
+  ];
+  const sizeState = { top: "", panties: "", boots: "", slippers: "" };
+
+  function storageKey() { return `survey_entries_${currentCohort}`; }
+  function loadLocal() {
+    try { return JSON.parse(localStorage.getItem(storageKey()) || "[]"); } catch { return []; }
+  }
+  function saveLocal(list) { localStorage.setItem(storageKey(), JSON.stringify(list)); }
+  function getAllEntries() {
+    const local = loadLocal();
+    if (!remoteDocs.length) return local;
+    const map = new Map();
+    [...remoteDocs, ...local].forEach((d, i) => {
+      const k = d.id || `${d.unit}_${d.q5_name}_${d.q6_birth}_${d.createdAtMs || i}`;
+      if (!map.has(k)) map.set(k, d);
+    });
+    return [...map.values()].sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+  }
+  function esc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  function renderCheckboxes(containerId, items, name) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = items.map(t => `<label class="opt"><input type="checkbox" name="${name}" value="${esc(t)}" />${esc(t)}</label>`).join("");
+  }
+  function renderQ1() {
+    const el = document.getElementById("q1-opts");
+    el.innerHTML = Q1_OPTS.map(t => `<label class="opt"><input type="radio" name="q1_entry_type" value="${esc(t)}" />${esc(t)}</label>`).join("");
+    el.addEventListener("change", () => {
+      const v = getRadio("q1_entry_type");
+      const extra = document.getElementById("q1-extra");
+      if (v.includes("일반병") || v.includes("모집병")) {
+        extra.style.display = "block";
+        extra.innerHTML = `<input id="q1_detail" type="text" placeholder="${v.includes("일반병") ? "입영 날짜 입력" : "특기·면접·지정 날짜 입력"}" />`;
+      } else {
+        extra.style.display = "none";
+        extra.innerHTML = "";
+      }
+    });
+  }
+  function renderSizes() {
+    const root = document.getElementById("size-containers");
+    root.innerHTML = SIZE_SPECS.map(spec => `
+      <div class="q">
+        <div class="q-title">${spec.label}</div>
+        <div class="size-grid" data-size-key="${spec.key}">
+          ${spec.sizes.map(s => `<button type="button" class="size-btn" data-val="${s}">${s}</button>`).join("")}
+        </div>
+      </div>
+    `).join("");
+    root.querySelectorAll(".size-grid").forEach(grid => {
+      grid.addEventListener("click", e => {
+        const btn = e.target.closest(".size-btn");
+        if (!btn) return;
+        const k = grid.dataset.sizeKey;
+        sizeState[k] = btn.dataset.val;
+        grid.querySelectorAll(".size-btn").forEach(b => b.classList.toggle("selected", b === btn));
+      });
+    });
+  }
+
+  function getRadio(name) { return document.querySelector(`input[name="${name}"]:checked`)?.value || ""; }
+  function getChecks(name) { return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value); }
+
+  function collectForm() {
+    return {
+      cohort: currentCohort,
+      unit: document.getElementById("q_unit").value,
+      q1_entry_type: getRadio("q1_entry_type"),
+      q1_detail: document.getElementById("q1_detail")?.value.trim() || "",
+      q2_platoon: document.getElementById("q2_platoon").value,
+      q3_squad: document.getElementById("q3_squad").value,
+      q4_number: document.getElementById("q4_number").value.trim(),
+      q5_name: document.getElementById("q5_name").value.trim(),
+      q6_birth: document.getElementById("q6_birth").value.trim(),
+      q7_addr: document.getElementById("q7_addr").value.trim(),
+      q8_recv_name: document.getElementById("q8_recv_name").value.trim(),
+      q9_recv_rel: document.getElementById("q9_recv_rel").value.trim(),
+      q10_recv_phone: document.getElementById("q10_recv_phone").value.trim(),
+      q11_my_phone: document.getElementById("q11_my_phone").value.trim(),
+      q12_bank: document.getElementById("q12_bank").value,
+      q13_account: document.getElementById("q13_account").value.trim(),
+      q14_renamed: getRadio("q14_renamed"),
+      q15_surname: document.getElementById("q15_surname").value.trim(),
+      q16_history: getChecks("q16_history"),
+      q17_grade: document.getElementById("q17_grade").value,
+      q18_grade4_reason: document.getElementById("q18_grade4_reason").value.trim(),
+      q19_recruit_leader: getRadio("q19_recruit_leader"),
+      q20_same_unit: getRadio("q20_same_unit"),
+      q21_senior: getRadio("q21_senior"),
+      q22_family: document.getElementById("q22_family").value,
+      q23_multicultural: document.getElementById("q23_multicultural").value.trim(),
+      q24_family_rel: document.getElementById("q24_family_rel").value,
+      q25_edu: document.getElementById("q25_edu").value,
+      q26_social: document.getElementById("q26_social").value,
+      q27_violence: document.getElementById("q27_violence").value,
+      q28_selfharm: document.getElementById("q28_selfharm").value,
+      q29_crime: document.getElementById("q29_crime").value,
+      q30_disease_ox: getRadio("q30_disease_ox"),
+      q31_disease_desc: document.getElementById("q31_disease_desc").value.trim(),
+      q32_restriction: getChecks("q32_restriction"),
+      q33_psych: document.getElementById("q33_psych").value,
+      q34_allergy_ox: getRadio("q34_allergy_ox"),
+      q35_allergy_food: getChecks("q35_allergy_food"),
+      q36_allergy_sym: getChecks("q36_allergy_sym"),
+      q37_veg: getRadio("q37_veg"),
+      q38_lung: document.getElementById("q38_lung").value,
+      q39_faint: getRadio("q39_faint"),
+      q40_seasonal_etc: document.getElementById("q40_seasonal_etc").value.trim(),
+      sizes: { ...sizeState },
+      q41_patch: document.getElementById("q41_patch").value,
+      q42_gum: document.getElementById("q42_gum").value,
+      consent: document.getElementById("consent-check").checked,
+      at: new Date().toLocaleString("ko-KR"),
+      createdAtMs: Date.now()
+    };
+  }
+
+  function setPage(p) {
+    currentPage = Math.max(1, Math.min(4, p));
+    document.querySelectorAll(".survey-page").forEach(el => {
+      el.style.display = Number(el.dataset.page) === currentPage ? "block" : "none";
+    });
+    const labels = ["1 / 4 페이지 · 기본 신상·택배·계좌","2 / 4 페이지 · 병역·가족·학력·안전·질환","3 / 4 페이지 · 보급품 사이즈","4 / 4 페이지 · 금연보조제·동의"];
+    document.getElementById("page-label").textContent = labels[currentPage - 1];
+    document.getElementById("page-progress").style.width = (currentPage * 25) + "%";
+    document.getElementById("prev-btn").disabled = currentPage === 1;
+    document.getElementById("next-btn").style.display = currentPage === 4 ? "none" : "inline-block";
+    document.getElementById("review-btn").style.display = currentPage === 4 ? "inline-block" : "none";
+  }
+
+  function setTab(tab) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    ["survey","status","admin","pin"].forEach(id => {
+      document.getElementById("panel-" + id).style.display = id === tab ? "block" : "none";
+    });
+    if (tab === "status") renderStatus();
+    if (tab === "admin" && unlockedScope) renderAdmin();
+    if (tab === "pin") renderUnitLinks();
+  }
+
+  function renderStatus() {
+    const list = getAllEntries();
+    const units = ["9","10","11","12"];
+    document.getElementById("status-cards").innerHTML = units.map(u => {
+      const rows = list.filter(r => String(r.unit) === u);
+      const senior = rows.filter(r => r.q21_senior === "O").length;
+      const allergy = rows.filter(r => r.q34_allergy_ox === "O").length;
+      const disease = rows.filter(r => r.q30_disease_ox === "O").length;
+      return `<div class="q"><strong>${u}중대</strong> · 제출 <b>${rows.length}</b>명<div class="muted">고령 ${senior} · 알레르기 ${allergy} · 질환 ${disease}</div></div>`;
+    }).join("");
+  }
+
+  function matchFilter(r, item) {
+    if (item === "ALL") return true;
+    if (item === "SENIOR") return r.q21_senior === "O";
+    if (item === "RENAMED") return r.q14_renamed === "O";
+    if (item === "GRADE4") return r.q17_grade === "4급";
+    if (item === "LEADER") return r.q19_recruit_leader === "O";
+    if (item === "SAME_UNIT") return r.q20_same_unit === "O";
+    if (item === "RISK") return (r.q28_selfharm && r.q28_selfharm !== "해당 사항없음") || (r.q29_crime && r.q29_crime !== "해당없음");
+    if (item === "DISEASE") return r.q30_disease_ox === "O" || (r.q33_psych && r.q33_psych !== "해당없음");
+    if (item === "ALLERGY") return r.q34_allergy_ox === "O" || (r.q35_allergy_food || []).some(x => x !== "해당사항없음");
+    if (item === "NICOTINE") return (r.q41_patch && r.q41_patch !== "해당없음") || (r.q42_gum && r.q42_gum !== "해당없음");
+    return true;
+  }
+
+  function renderAdmin() {
+    const unitSel = document.getElementById("filter-unit");
+    if (unlockedScope !== "ALL") {
+      unitSel.value = unlockedScope;
+      unitSel.disabled = true;
+    } else {
+      unitSel.disabled = false;
+    }
+    const platoon = document.getElementById("filter-platoon").value;
+    const item = document.getElementById("filter-item").value;
+    const list = getAllEntries().filter(r =>
+      (unitSel.value === "ALL" || String(r.unit) === unitSel.value) &&
+      (platoon === "ALL" || r.q2_platoon === platoon) &&
+      matchFilter(r, item)
+    );
+    const csvBtn = document.getElementById("csv-btn");
+    csvBtn.disabled = list.length === 0;
+    csvBtn.dataset.rows = JSON.stringify(list);
+
+    const body = list.map(r => `<tr>
+      <td>${esc(r.unit)}중대</td><td>${esc(r.q2_platoon)}</td><td>${esc(r.q3_squad)}</td><td>${esc(r.q4_number)}</td>
+      <td>${esc(r.q5_name)}</td><td>${esc(r.q6_birth)}</td><td>${esc(r.q1_entry_type)}</td>
+      <td>${esc(r.q17_grade)}</td><td>${esc(r.q30_disease_ox)}</td><td>${esc(r.q34_allergy_ox)}</td>
+      <td>${esc(r.sizes?.top || "")}/${esc(r.sizes?.boots || "")}</td><td>${esc(r.at || "")}</td>
+    </tr>`).join("");
+    document.getElementById("admin-table").innerHTML = `<table><thead><tr>
+      <th>중대</th><th>소대</th><th>분대</th><th>교번</th><th>이름</th><th>생년월일</th><th>입영</th><th>등급</th><th>질환</th><th>알레르기</th><th>상의/화</th><th>제출시각</th>
+    </tr></thead><tbody>${body || "<tr><td colspan='12'>조건에 맞는 인원이 없습니다.</td></tr>"}</tbody></table>`;
+  }
+
+  function renderUnitLinks() {
+    const base = `${location.origin}${location.pathname}`;
+    document.getElementById("unit-links").innerHTML = ["9","10","11","12"].map(u => {
+      const url = `${base}?unit=${u}`;
+      return `<div class="q"><strong>${u}중대 전용 링크</strong><div class="link-box">${esc(url)}</div></div>`;
+    }).join("");
+  }
+
+  // Events
+  document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+  document.getElementById("prev-btn").addEventListener("click", () => setPage(currentPage - 1));
+  document.getElementById("next-btn").addEventListener("click", () => setPage(currentPage + 1));
+
+  document.getElementById("review-btn").addEventListener("click", () => {
+    const data = collectForm();
+    const msg = document.getElementById("submit-msg");
+    if (!data.q5_name || !data.q6_birth) {
+      msg.innerHTML = `<span class="err-msg">1페이지의 이름(5번)과 생년월일(6번)을 입력해 주세요.</span>`;
+      setPage(1); return;
+    }
+    if (!data.consent) {
+      msg.innerHTML = `<span class="err-msg">개인정보 수집 및 이용 동의에 체크해 주세요.</span>`;
+      return;
+    }
+    msg.textContent = "";
+    document.getElementById("review-summary").innerHTML = `
+      <p><b>중대/소대/분대/교번:</b> ${esc(data.unit)}중대 · ${esc(data.q2_platoon)} · ${esc(data.q3_squad)} · ${esc(data.q4_number)}</p>
+      <p><b>성명/생년월일/연락처:</b> ${esc(data.q5_name)} (${esc(data.q6_birth)}) / ${esc(data.q11_my_phone)}</p>
+      <p><b>입영종류:</b> ${esc(data.q1_entry_type)} ${esc(data.q1_detail)}</p>
+      <p><b>택배:</b> ${esc(data.q8_recv_name)}(${esc(data.q9_recv_rel)}) · ${esc(data.q7_addr)}</p>
+      <p><b>보급품 사이즈:</b> 상의 ${esc(data.sizes.top)} / 팬티 ${esc(data.sizes.panties)} / 전투화 ${esc(data.sizes.boots)} / 슬리퍼 ${esc(data.sizes.slippers)}</p>
+      <p><b>금연보조제:</b> 패치 ${esc(data.q41_patch)} / 껌 ${esc(data.q42_gum)}</p>
+    `;
+    document.getElementById("review-modal").classList.add("open");
+  });
+
+  document.getElementById("edit-back-btn").addEventListener("click", () => {
+    document.getElementById("review-modal").classList.remove("open");
+  });
+
+  document.getElementById("confirm-submit-btn").addEventListener("click", async () => {
+    const data = collectForm();
+    const local = loadLocal();
+    local.unshift(data);
+    saveLocal(local);
+    document.getElementById("review-modal").classList.remove("open");
+    const msg = document.getElementById("submit-msg");
+
+    if (typeof window.__saveSurveyToFirebase === "function") {
       try {
-        return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function saveLocal(items) {
-      records = items;
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(items)); } catch {}
-      renderStatus();
-      if (unlockedUnit !== null) renderAdmin();
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === tab);
-      });
-      ["survey", "status", "admin", "pin"].forEach((name) => {
-        const panel = document.getElementById("panel-" + name);
-        if (panel) panel.style.display = name === tab ? "block" : "none";
-      });
-    }
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
-    function renderStatus() {
-      const counts = { "9": 0, "10": 0, "11": 0, "12": 0 };
-      records.forEach((r) => {
-        const u = String(r.unit || "");
-        if (u in counts) counts[u] += 1;
-      });
-      const total = Object.values(counts).reduce((a, b) => a + b, 0);
-      document.getElementById("status-summary").innerHTML =
-        `<p class="status">총 제출 인원: <strong>${total}명</strong></p>` +
-        `<table><thead><tr><th>중대</th><th>제출 인원</th></tr></thead><tbody>` +
-        ["9", "10", "11", "12"].map((u) => `<tr><td>${u}중대</td><td>${counts[u]}명</td></tr>`).join("") +
-        `</tbody></table>`;
-    }
-
-    function renderAdmin() {
-      const filtered = unlockedUnit === "ALL"
-        ? records
-        : records.filter((r) => String(r.unit) === String(unlockedUnit));
-      const csvBtn = document.getElementById("csv-btn");
-      csvBtn.disabled = filtered.length === 0;
-      csvBtn.dataset.rows = JSON.stringify(filtered);
-
-      document.getElementById("admin-table").innerHTML = filtered.length === 0
-        ? `<p class="status">조회된 데이터가 없습니다.</p>`
-        : `<table><thead><tr><th>중대</th><th>이름</th><th>군번/생년월일</th><th>제출시각</th></tr></thead><tbody>` +
-          filtered.map((r) =>
-            `<tr><td>${escapeHtml(r.unit)}중대</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.serial)}</td><td>${escapeHtml(r.createdAt || "")}</td></tr>`
-          ).join("") +
-          `</tbody></table>`;
-    }
-
-    function escapeHtml(v) {
-      return String(v ?? "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    window.__setSurveyRecords = (items) => saveLocal(items);
-    window.__getSurveyRecords = () => records;
-
-    document.getElementById("submit-btn").addEventListener("click", async () => {
-      const unit = document.getElementById("unit").value;
-      const name = document.getElementById("name").value.trim();
-      const serial = document.getElementById("serial").value.trim();
-      const msgEl = document.getElementById("submit-msg");
-
-      if (!name || !serial) {
-        msgEl.textContent = "이름과 군번/생년월일을 모두 입력해 주세요.";
+        await window.__saveSurveyToFirebase(data);
+        msg.innerHTML = `<span class="ok-msg">${esc(data.unit)}중대 ${esc(data.q5_name)}님 설문이 Firebase에 저장되었습니다.</span>`;
+        renderStatus();
+        return;
+      } catch (err) {
+        msg.innerHTML = `<span class="err-msg">로컬 저장됨 (Firebase 오류: ${esc(err.code || err.message)})</span>`;
+        renderStatus();
         return;
       }
-
-      const item = {
-        unit,
-        name,
-        serial,
-        createdAt: new Date().toLocaleString("ko-KR")
-      };
-
-      const next = [item, ...records];
-      saveLocal(next);
-      document.getElementById("name").value = "";
-      document.getElementById("serial").value = "";
-
-      if (typeof window.__saveSurveyToFirebase === "function") {
-        try {
-          await window.__saveSurveyToFirebase(item);
-          msgEl.textContent = "Firebase 저장됨";
-          return;
-        } catch (err) {
-          msgEl.textContent = `로컬 저장됨 (Firebase 오류: ${err.code || err.message})`;
-          return;
-        }
-      }
-      msgEl.textContent = "로컬 저장됨";
-    });
-
-    document.getElementById("unlock-btn").addEventListener("click", () => {
-      const pin = document.getElementById("admin-pin").value.trim();
-      const map = { "0000": "ALL", "0900": "9", "1000": "10", "1100": "11", "1200": "12" };
-      if (!(pin in map)) {
-        document.getElementById("admin-table").innerHTML = `<p class="status">PIN이 올바르지 않습니다.</p>`;
-        return;
-      }
-      unlockedUnit = map[pin];
-      renderAdmin();
-    });
-
-    document.getElementById("csv-btn").addEventListener("click", () => {
-      const rows = JSON.parse(document.getElementById("csv-btn").dataset.rows || "[]");
-      const lines = ["중대,이름,군번/생년월일,제출시각"]
-        .concat(rows.map((r) => [r.unit, r.name, r.serial, r.createdAt || ""].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")));
-      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "recruit_surveys.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("clear-btn").addEventListener("click", () => {
-      localStorage.removeItem(LOCAL_KEY);
-      saveLocal([]);
-      document.getElementById("admin-table").innerHTML = `<p class="status">로컬 데이터가 초기화되었습니다.</p>`;
-    });
-
+    }
+    msg.innerHTML = `<span class="ok-msg">로컬에 저장되었습니다.</span>`;
     renderStatus();
-  </script>
+  });
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore, collection, addDoc, onSnapshot, query, orderBy
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  document.getElementById("unlock-btn").addEventListener("click", () => {
+    const pin = document.getElementById("admin-pin").value.trim();
+    if (!(pin in pins)) {
+      document.getElementById("admin-filters").style.display = "none";
+      document.getElementById("submit-msg").innerHTML = `<span class="err-msg">PIN이 올바르지 않습니다.</span>`;
+      return;
+    }
+    unlockedScope = pins[pin];
+    document.getElementById("admin-filters").style.display = "block";
+    renderAdmin();
+  });
 
-    const statusEl = document.getElementById("fb-status");
-    const firebaseConfig = {
-      apiKey: "AIzaSyB8Woa-Pn3cVmeXVU7VCz38lOYIoaxeaGg",
-      authDomain: "educate-636bb.firebaseapp.com",
-      projectId: "educate-636bb",
-      storageBucket: "educate-636bb.firebasestorage.app",
-      messagingSenderId: "842450592154",
-      appId: "1:842450592154:web:8300e7f34e3e370a835e3a"
+  ["filter-unit","filter-platoon","filter-item"].forEach(id => {
+    document.getElementById(id).addEventListener("change", renderAdmin);
+  });
+
+  document.getElementById("csv-btn").addEventListener("click", () => {
+    const rows = JSON.parse(document.getElementById("csv-btn").dataset.rows || "[]");
+    const headers = ["기수","중대","소대","분대","교번","이름","생년월일","입영종류","상세","주소","수령인","관계","수령인연락처","본인연락처","은행","계좌","개명","성","특이이력","신체등급","4급사유","모집분대장","동일부대","고령자","가족구성","다문화","가족관계","학력","대인관계","학폭","자살자해","범죄","질환OX","질환상세","훈련제한","정신과약","알레르기OX","알레르기음식","증상","채식","기흉천식","실신","기타질환","상의","팬티","전투화","슬리퍼","패치","껌","제출시각"];
+    const lines = [headers.join(",")];
+    rows.forEach(r => {
+      const vals = [
+        r.cohort, r.unit+"중대", r.q2_platoon, r.q3_squad, r.q4_number, r.q5_name, r.q6_birth,
+        r.q1_entry_type, r.q1_detail, r.q7_addr, r.q8_recv_name, r.q9_recv_rel, r.q10_recv_phone, r.q11_my_phone,
+        r.q12_bank, r.q13_account, r.q14_renamed, r.q15_surname, (r.q16_history||[]).join("; "),
+        r.q17_grade, r.q18_grade4_reason, r.q19_recruit_leader, r.q20_same_unit, r.q21_senior,
+        r.q22_family, r.q23_multicultural, r.q24_family_rel, r.q25_edu, r.q26_social, r.q27_violence,
+        r.q28_selfharm, r.q29_crime, r.q30_disease_ox, r.q31_disease_desc, (r.q32_restriction||[]).join("; "),
+        r.q33_psych, r.q34_allergy_ox, (r.q35_allergy_food||[]).join("; "), (r.q36_allergy_sym||[]).join("; "),
+        r.q37_veg, r.q38_lung, r.q39_faint, r.q40_seasonal_etc,
+        r.sizes?.top, r.sizes?.panties, r.sizes?.boots, r.sizes?.slippers,
+        r.q41_patch, r.q42_gum, r.at
+      ];
+      lines.push(vals.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+    });
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `입영설문_${currentCohort}.csv`;
+    a.click();
+  });
+
+  document.getElementById("save-cohort-btn").addEventListener("click", () => {
+    const val = document.getElementById("cohort-input").value.trim();
+    if (!val) return;
+    currentCohort = val;
+    localStorage.setItem("survey_cohort_v1", val);
+    document.getElementById("cohort-badge").textContent = "기수: " + val;
+    if (typeof window.__bindCohortListener === "function") window.__bindCohortListener(val);
+    renderStatus();
+    if (unlockedScope) renderAdmin();
+  });
+
+  document.getElementById("reset-cohort-btn").addEventListener("click", () => {
+    if (!confirm(`${currentCohort} 로컬 데이터를 초기화할까요?`)) return;
+    localStorage.removeItem(storageKey());
+    renderStatus();
+    if (unlockedScope) renderAdmin();
+  });
+
+  document.getElementById("save-pin-btn").addEventListener("click", () => {
+    const np = document.getElementById("new-master-pin").value.trim();
+    if (!np) return;
+    pins = { [np]: "ALL", "0900": "9", "1000": "10", "1100": "11", "1200": "12" };
+    localStorage.setItem("survey_pins_v1", JSON.stringify(pins));
+    alert("마스터 PIN이 저장되었습니다.");
+  });
+
+  window.__setRemoteDocs = (docs) => {
+    remoteDocs = docs;
+    renderStatus();
+    if (unlockedScope) renderAdmin();
+  };
+  window.__getCurrentCohort = () => currentCohort;
+
+  // Init
+  renderQ1();
+  renderCheckboxes("q16-opts", Q16_OPTS, "q16_history");
+  renderCheckboxes("q32-opts", Q32_OPTS, "q32_restriction");
+  renderCheckboxes("q35-opts", Q35_OPTS, "q35_allergy_food");
+  renderCheckboxes("q36-opts", Q36_OPTS, "q36_allergy_sym");
+  renderSizes();
+  document.getElementById("cohort-input").value = currentCohort;
+  document.getElementById("cohort-badge").textContent = "기수: " + currentCohort;
+  if (initialUnit) {
+    document.getElementById("q_unit").value = initialUnit;
+    document.getElementById("unit-badge").textContent = initialUnit + "중대 전용";
+  }
+  renderStatus();
+})();
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const statusEl = document.getElementById("fb-status");
+  const firebaseConfig = {
+    apiKey: "AIzaSyB8Woa-Pn3cVmeXVU7VCz38lOYIoaxeaGg",
+    authDomain: "educate-636bb.firebaseapp.com",
+    projectId: "educate-636bb",
+    storageBucket: "educate-636bb.firebasestorage.app",
+    messagingSenderId: "842450592154",
+    appId: "1:842450592154:web:8300e7f34e3e370a835e3a"
+  };
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const colRef = collection(db, "recruit_surveys");
+    let unsub = null;
+
+    window.__saveSurveyToFirebase = async (item) => {
+      await addDoc(colRef, item);
     };
 
-    try {
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-      const colRef = collection(db, "recruit_surveys");
-
-      window.__saveSurveyToFirebase = async (item) => {
-        await addDoc(colRef, { ...item, createdAtMs: Date.now() });
-      };
-
-      onSnapshot(
-        query(colRef, orderBy("createdAtMs", "desc")),
+    function bind(cohort) {
+      if (unsub) unsub();
+      const qRef = query(colRef, where("cohort", "==", cohort));
+      unsub = onSnapshot(
+        qRef,
         (snap) => {
-          statusEl.textContent = "Firebase(educate-636bb) 실시간 연결됨";
-          const items = snap.docs.map((d) => d.data());
-          if (items.length > 0 && typeof window.__setSurveyRecords === "function") {
-            window.__setSurveyRecords(items);
-          }
+          statusEl.textContent = `Firebase(educate-636bb) 실시간 연결됨 · ${cohort}`;
+          const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          window.__setRemoteDocs?.(docs);
         },
         (err) => {
-          statusEl.textContent = `Firebase 연결 오류: ${err.code || err.message}`;
+          statusEl.textContent = `Firebase 오류(${err.code || err.message}) · 로컬 백업 활성`;
         }
       );
-    } catch (err) {
-      statusEl.textContent = `Firebase 초기화 오류: ${err.message}`;
     }
-  </script>
+
+    window.__bindCohortListener = bind;
+    bind(window.__getCurrentCohort ? window.__getCurrentCohort() : "2026-12기");
+  } catch (err) {
+    statusEl.textContent = `Firebase 초기화 오류(${err.message}) · 로컬 백업 활성`;
+  }
+</script>
 </body>
 </html>
