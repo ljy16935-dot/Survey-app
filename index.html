@@ -41,7 +41,7 @@
         </select>
       </label>
       <label>이름 <input id="name" type="text" placeholder="홍길동" /></label>
-      <label>군번/생년월일 <input id="serial" type="text" placeholder="예: 050101" /></label>
+      <label>생년월일 <input id="serial" type="text" placeholder="예: 050101" /></label>
       <button type="button" class="active" id="submit-btn">제출하기</button>
       <div id="submit-msg" class="status"></div>
     </div>
@@ -68,5 +68,190 @@
     <button type="button" id="clear-btn">로컬 테스트 데이터 초기화</button>
   </div>
 
+  <script>
+    const LOCAL_KEY = "recruit_surveys_local_v1";
+    let records = loadLocal();
+    let unlockedUnit = null;
+
+    function loadLocal() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocal(items) {
+      records = items;
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(items)); } catch {}
+      renderStatus();
+      if (unlockedUnit !== null) renderAdmin();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      ["survey", "status", "admin", "pin"].forEach((name) => {
+        const panel = document.getElementById("panel-" + name);
+        if (panel) panel.style.display = name === tab ? "block" : "none";
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function renderStatus() {
+      const counts = { "9": 0, "10": 0, "11": 0, "12": 0 };
+      records.forEach((r) => {
+        const u = String(r.unit || "");
+        if (u in counts) counts[u] += 1;
+      });
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      document.getElementById("status-summary").innerHTML =
+        `<p class="status">총 제출 인원: <strong>${total}명</strong></p>` +
+        `<table><thead><tr><th>중대</th><th>제출 인원</th></tr></thead><tbody>` +
+        ["9", "10", "11", "12"].map((u) => `<tr><td>${u}중대</td><td>${counts[u]}명</td></tr>`).join("") +
+        `</tbody></table>`;
+    }
+
+    function renderAdmin() {
+      const filtered = unlockedUnit === "ALL"
+        ? records
+        : records.filter((r) => String(r.unit) === String(unlockedUnit));
+      const csvBtn = document.getElementById("csv-btn");
+      csvBtn.disabled = filtered.length === 0;
+      csvBtn.dataset.rows = JSON.stringify(filtered);
+
+      document.getElementById("admin-table").innerHTML = filtered.length === 0
+        ? `<p class="status">조회된 데이터가 없습니다.</p>`
+        : `<table><thead><tr><th>중대</th><th>이름</th><th>군번/생년월일</th><th>제출시각</th></tr></thead><tbody>` +
+          filtered.map((r) =>
+            `<tr><td>${escapeHtml(r.unit)}중대</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.serial)}</td><td>${escapeHtml(r.createdAt || "")}</td></tr>`
+          ).join("") +
+          `</tbody></table>`;
+    }
+
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    window.__setSurveyRecords = (items) => saveLocal(items);
+    window.__getSurveyRecords = () => records;
+
+    document.getElementById("submit-btn").addEventListener("click", async () => {
+      const unit = document.getElementById("unit").value;
+      const name = document.getElementById("name").value.trim();
+      const serial = document.getElementById("serial").value.trim();
+      const msgEl = document.getElementById("submit-msg");
+
+      if (!name || !serial) {
+        msgEl.textContent = "이름과 군번/생년월일을 모두 입력해 주세요.";
+        return;
+      }
+
+      const item = {
+        unit,
+        name,
+        serial,
+        createdAt: new Date().toLocaleString("ko-KR")
+      };
+
+      const next = [item, ...records];
+      saveLocal(next);
+      document.getElementById("name").value = "";
+      document.getElementById("serial").value = "";
+
+      if (typeof window.__saveSurveyToFirebase === "function") {
+        try {
+          await window.__saveSurveyToFirebase(item);
+          msgEl.textContent = "Firebase 저장됨";
+          return;
+        } catch (err) {
+          msgEl.textContent = `로컬 저장됨 (Firebase 오류: ${err.code || err.message})`;
+          return;
+        }
+      }
+      msgEl.textContent = "로컬 저장됨";
+    });
+
+    document.getElementById("unlock-btn").addEventListener("click", () => {
+      const pin = document.getElementById("admin-pin").value.trim();
+      const map = { "0000": "ALL", "0900": "9", "1000": "10", "1100": "11", "1200": "12" };
+      if (!(pin in map)) {
+        document.getElementById("admin-table").innerHTML = `<p class="status">PIN이 올바르지 않습니다.</p>`;
+        return;
+      }
+      unlockedUnit = map[pin];
+      renderAdmin();
+    });
+
+    document.getElementById("csv-btn").addEventListener("click", () => {
+      const rows = JSON.parse(document.getElementById("csv-btn").dataset.rows || "[]");
+      const lines = ["중대,이름,군번/생년월일,제출시각"]
+        .concat(rows.map((r) => [r.unit, r.name, r.serial, r.createdAt || ""].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")));
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "recruit_surveys.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      localStorage.removeItem(LOCAL_KEY);
+      saveLocal([]);
+      document.getElementById("admin-table").innerHTML = `<p class="status">로컬 데이터가 초기화되었습니다.</p>`;
+    });
+
+    renderStatus();
+  </script>
+
   <script type="module">
-    import { initializeApp } from "
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const statusEl = document.getElementById("fb-status");
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8Woa-Pn3cVmeXVU7VCz38lOYIoaxeaGg",
+      authDomain: "educate-636bb.firebaseapp.com",
+      projectId: "educate-636bb",
+      storageBucket: "educate-636bb.firebasestorage.app",
+      messagingSenderId: "842450592154",
+      appId: "1:842450592154:web:8300e7f34e3e370a835e3a"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const colRef = collection(db, "recruit_surveys");
+
+      window.__saveSurveyToFirebase = async (item) => {
+        await addDoc(colRef, { ...item, createdAtMs: Date.now() });
+      };
+
+      onSnapshot(
+        query(colRef, orderBy("createdAtMs", "desc")),
+        (snap) => {
+          statusEl.textContent = "Firebase(educate-636bb) 실시간 연결됨";
+          const items = snap.docs.map((d) => d.data());
+          if (items.length > 0 && typeof window.__setSurveyRecords === "function") {
+            window.__setSurveyRecords(items);
+          }
+        },
+        (err) => {
+          statusEl.textContent = `Firebase 연결 오류: ${err.code || err.message}`;
+        }
+      );
+    } catch (err) {
+      statusEl.textContent = `Firebase 초기화 오류: ${err.message}`;
+    }
+  </script>
+</body>
+</html>
