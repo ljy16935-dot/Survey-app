@@ -795,7 +795,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, collection, addDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, getDocs, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const statusEl = document.getElementById("fb-status");
   const firebaseConfig = {
@@ -813,9 +813,19 @@
     const colRef = collection(db, "recruit_surveys");
     let unsub = null;
 
-    window.__saveSurveyToFirebase = async (item) => {
-      await addDoc(colRef, item);
-    };
+     window.__saveSurveyToFirebase = async (item) => {
+  const dupQuery = query(
+    colRef,
+    where("cohort", "==", item.cohort),
+    where("q5_name", "==", item.q5_name),
+    where("q6_birth", "==", item.q6_birth)
+  );
+  const dupSnap = await getDocs(dupQuery);
+  if (!dupSnap.empty) return { duplicate: true };
+  await addDoc(colRef, item);
+  return { duplicate: false };
+};
+
 
     function bind(cohort) {
       if (unsub) unsub();
