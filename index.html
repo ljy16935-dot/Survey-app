@@ -195,10 +195,10 @@
 
     <!-- 관리자 전용 중대별 실시간 현황 -->
     <div id="panel-status" class="card" style="display:none;">
-      <h2>중대별 실시간 현황 (관리자 전용)</h2>
+      <h2>중대별 실시간 현황</h2>
       <div id="status-lock" class="grid-2">
-        <input id="status-pin" type="password" placeholder="관리자 비밀번호 입력" />
-        <button type="button" class="primary" id="status-unlock-btn">현황 열기</button>
+        <input id="status-pin" type="password" placeholder="비밀번호 입력" autocomplete="off" />
+        <button type="button" class="primary" id="status-unlock-btn">확인</button>
       </div>
       <div id="status-content" style="display:none;margin-top:12px;">
         <div id="status-cards" class="grid-2"></div>
@@ -208,11 +208,11 @@
 
     <!-- 관리자 선별 조회·엑셀 -->
     <div id="panel-admin" class="card" style="display:none;">
-      <h2>관리자 선별 조회·엑셀 (전체 문항)</h2>
+      <h2>관리자 선별 조회·엑셀</h2>
       <div class="grid-2">
-        <input id="admin-pin" type="password" placeholder="관리자 비밀번호 입력" />
+        <input id="admin-pin" type="password" placeholder="비밀번호 입력" autocomplete="off" />
         <div class="actions" style="margin:0;">
-          <button type="button" class="primary" id="unlock-btn">조회 열기</button>
+          <button type="button" class="primary" id="unlock-btn">확인</button>
           <button type="button" id="csv-btn" disabled>엑셀(CSV) 다운로드</button>
         </div>
       </div>
@@ -242,42 +242,58 @@
             <option value="SEASONAL">40. 계절질환</option>
             <option value="ALLERGY">34~36. 알레르기</option>
             <option value="NICOTINE">42~43. 금연보조제</option>
+            <option value="EXACT">특정 문항·선택지 직접 선택</option>
           </select>
+          <select id="filter-exact-q" style="display:none;"></select>
+          <select id="filter-exact-val" style="display:none;"></select>
         </div>
         <div id="question-tally" class="breakdown-grid"></div>
         <div class="table-wrap" id="admin-table"></div>
       </div>
     </div>
 
-    <!-- 중대 분배·기수 재사용·PIN -->
+    <!-- 중대 분배·기수 재사용·PIN (비밀번호 잠금) -->
     <div id="panel-pin" class="card" style="display:none;">
-      <h2>중대별 앱 분배 링크 · 기수 재사용 · PIN 설정</h2>
-      <div class="grid-2">
-        <div class="q">
-          <div class="q-title">기수 코드 (다음 기수 재사용 시 변경)</div>
-          <input id="cohort-input" type="text" value="26-100기" />
-          <div class="actions">
-            <button type="button" class="primary" id="save-cohort-btn">기수 적용</button>
-            <button type="button" class="danger" id="reset-cohort-btn">현재 기수 로컬 초기화</button>
-          </div>
-        </div>
-        <div class="q">
-          <div class="q-title">중대별 관리자 비밀번호 변경 (내 중대만)</div>
-          <div class="grid-2">
-            <select id="target-unit-pin">
-              <option value="9">9중대</option>
-              <option value="10">10중대</option>
-              <option value="11">11중대</option>
-              <option value="12">12중대</option>
-            </select>
-            <input id="new-unit-pin" type="password" placeholder="새 중대 비밀번호 입력" />
-          </div>
-          <button type="button" class="secondary" style="margin-top:8px;" id="save-unit-pin-btn">해당 중대 비밀번호 저장</button>
-          <div class="q-hint" style="margin-top:8px;">* 이 기기(브라우저) 저장소에 반영되며, 선택한 중대의 이전 비밀번호는 즉시 무효화됩니다.</div>
-        </div>
+      <h2>중대 분배·기수 재사용·PIN</h2>
+      <div id="pin-lock" class="grid-2">
+        <input id="pin-tab-input" type="password" placeholder="비밀번호 입력" autocomplete="off" />
+        <button type="button" class="primary" id="pin-unlock-btn">확인</button>
       </div>
-      <h3>중대별 분배 URL (4개)</h3>
-      <div id="unit-links" class="grid-2"></div>
+      <div id="pin-content" style="display:none;margin-top:12px;">
+        <div class="grid-2">
+          <div class="q">
+            <div class="q-title">기수 코드 (다음 기수 재사용 시 변경)</div>
+            <input id="cohort-input" type="text" value="26-100기" />
+            <div class="actions">
+              <button type="button" class="primary" id="save-cohort-btn">기수 적용</button>
+              <button type="button" class="danger" id="reset-cohort-btn">현재 기수 로컬 초기화</button>
+            </div>
+          </div>
+          <div class="q">
+            <div class="q-title">중대·소대별 관리자 비밀번호 변경</div>
+            <div class="grid-2">
+              <select id="target-unit-pin">
+                <option value="9">9중대</option>
+                <option value="10">10중대</option>
+                <option value="11">11중대</option>
+                <option value="12">12중대</option>
+              </select>
+              <select id="target-platoon-pin">
+                <option value="ALL">중대 전체</option>
+                <option value="1소대">1소대만</option>
+                <option value="2소대">2소대만</option>
+                <option value="3소대">3소대만</option>
+                <option value="4소대">4소대만</option>
+              </select>
+            </div>
+            <input id="new-unit-pin" type="password" style="margin-top:8px;" placeholder="새 비밀번호 입력" autocomplete="off" />
+            <button type="button" class="secondary" style="margin-top:8px;" id="save-unit-pin-btn">비밀번호 저장</button>
+            <div class="q-hint" style="margin-top:8px;">* 이 브라우저 저장소에 반영되며, 선택한 범위의 이전 비밀번호는 즉시 무효화됩니다.</div>
+          </div>
+        </div>
+        <h3>중대별 분배 URL (4개)</h3>
+        <div id="unit-links" class="grid-2"></div>
+      </div>
     </div>
   </div>
 
@@ -302,11 +318,16 @@
         [atob("MDkwMA==")]: "9",
         [atob("MTAwMA==")]: "10",
         [atob("MTEwMA==")]: "11",
-        [atob("MTIwMA==")]: "12"
+        [atob("MTIwMA==")]: "12",
+        "9101": "9:1소대", "9102": "9:2소대", "9103": "9:3소대", "9104": "9:4소대",
+        "10101": "10:1소대", "10102": "10:2소대", "10103": "10:3소대", "10104": "10:4소대",
+        "11101": "11:1소대", "11102": "11:2소대", "11103": "11:3소대", "11104": "11:4소대",
+        "12101": "12:1소대", "12102": "12:2소대", "12103": "12:3소대", "12104": "12:4소대"
       };
-      let pins = JSON.parse(localStorage.getItem("survey_pins_v1") || "null") || defaultPins;
+      let pins = { ...defaultPins, ...(JSON.parse(localStorage.getItem("survey_pins_v1") || "{}")) };
       let unlockedScope = null;
       let statusUnlockedScope = null;
+      let pinTabUnlockedScope = null;
       let currentPage = 1;
       let selectedQ1Type = "";
       let remoteDocs = [];
@@ -322,6 +343,55 @@
         { key:"boots", label:"전투화, 활동화", sizes:["240","245","250","255","260","265","270","275","280","285","290","300","305","310"] },
         { key:"slippers", label:"슬리퍼", sizes:["240","250","260","270","280","290","300","310"] }
       ];
+      const ALL_QUESTION_SPECS = [
+        { key:"q1_enlist_type", label:"1. 입영종류", type:"scalar" },
+        { key:"q2_platoon", label:"2. 소대", type:"scalar" },
+        { key:"q3_squad", label:"3. 분대", type:"scalar" },
+        { key:"q4_number", label:"4. 교번", type:"scalar" },
+        { key:"q5_name", label:"5. 이름", type:"scalar" },
+        { key:"q6_birth", label:"6. 생년월일", type:"scalar" },
+        { key:"q7_addr", label:"7. 택배 주소", type:"scalar" },
+        { key:"q8_recv_name", label:"8. 수령인", type:"scalar" },
+        { key:"q9_recv_rel", label:"9. 수령인 관계", type:"scalar" },
+        { key:"q10_recv_phone", label:"10. 수령인 연락처", type:"scalar" },
+        { key:"q11_my_phone", label:"11. 본인 연락처", type:"scalar" },
+        { key:"q12_bank", label:"12. 급여 은행", type:"scalar" },
+        { key:"q13_account", label:"13. 계좌번호", type:"scalar" },
+        { key:"q14_renamed", label:"14. 개명 여부", type:"scalar" },
+        { key:"q15_surname", label:"15. 성", type:"scalar" },
+        { key:"q16_history", label:"16. 특이이력", type:"array" },
+        { key:"q17_grade", label:"17. 신체등급", type:"scalar" },
+        { key:"q18_grade4_reason", label:"18. 4급 사유", type:"scalar" },
+        { key:"q19_recruit_leader", label:"19. 모집분대장", type:"scalar" },
+        { key:"q20_same_unit", label:"20. 동일부대", type:"scalar" },
+        { key:"q21_senior", label:"21. 고령자", type:"scalar" },
+        { key:"q22_family", label:"22. 가족구성원", type:"scalar" },
+        { key:"q23_multicultural", label:"23. 다문화 상세", type:"scalar" },
+        { key:"q24_family_rel", label:"24. 가족관계", type:"scalar" },
+        { key:"q25_edu", label:"25. 최종학력", type:"scalar" },
+        { key:"q26_social", label:"26. 대인관계", type:"scalar" },
+        { key:"q27_violence", label:"27. 학교폭력", type:"scalar" },
+        { key:"q28_selfharm", label:"28. 자살·자해", type:"scalar" },
+        { key:"q29_crime", label:"29. 범죄처벌", type:"scalar" },
+        { key:"q30_disease_ox", label:"30. 질환 여부", type:"scalar" },
+        { key:"q31_disease_desc", label:"31. 질환 상세", type:"scalar" },
+        { key:"q32_restriction", label:"32. 훈련제한", type:"array" },
+        { key:"q33_psych", label:"33. 정신과·약물", type:"scalar" },
+        { key:"q34_allergy_ox", label:"34. 알레르기 여부", type:"scalar" },
+        { key:"q35_allergy_food", label:"35. 알레르기 음식", type:"array" },
+        { key:"q36_allergy_sym", label:"36. 알레르기 증상", type:"array" },
+        { key:"q37_veg", label:"37. 채식주의", type:"scalar" },
+        { key:"q38_lung", label:"38. 기흉·천식", type:"scalar" },
+        { key:"q39_faint", label:"39. 실신 경험", type:"scalar" },
+        { key:"q40_seasonal", label:"40. 계절질환", type:"scalar" },
+        { key:"q41_etc_disease", label:"41. 기타질환", type:"scalar" },
+        { key:"size_top", label:"보급. 상의", type:"size", sizeKey:"top" },
+        { key:"size_panties", label:"보급. 팬티", type:"size", sizeKey:"panties" },
+        { key:"size_boots", label:"보급. 전투화", type:"size", sizeKey:"boots" },
+        { key:"size_slippers", label:"보급. 슬리퍼", type:"size", sizeKey:"slippers" },
+        { key:"q42_patch", label:"42. 니코틴 패치", type:"scalar" },
+        { key:"q43_gum", label:"43. 니코틴 껌", type:"scalar" }
+      ];
       const sizeState = { top:"", panties:"", boots:"", slippers:"" };
 
       function storageKey() { return `survey_entries_${currentCohort}`; }
@@ -330,6 +400,11 @@
       function getAllEntries() { return hasRemoteSync ? remoteDocs : loadLocal(); }
       function esc(v) { return String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
       function personLabel(r) { return `${r.q2_platoon || "-"}/${r.q4_number || "-"} ${r.q5_name || "-"}`; }
+      function parseScope(scope) {
+        if (!scope || scope === "ALL") return { unit: "ALL", platoon: "ALL" };
+        const [unit, platoon = "ALL"] = String(scope).split(":");
+        return { unit, platoon };
+      }
 
       function classifyRecord(r) {
         const text = [r.q16_history?.join(" "), r.q31_disease_desc, r.q32_restriction?.join(" "), r.q33_psych, r.q38_lung, r.q40_seasonal, r.q41_etc_disease].filter(Boolean).join(" ");
@@ -340,8 +415,14 @@
         const seasonal = Boolean(r.q40_seasonal && r.q40_seasonal !== "해당없음");
         const selfharm = Boolean(r.q28_selfharm && r.q28_selfharm !== "해당 사항없음");
         const history16 = Boolean((r.q16_history || []).length > 0);
-        const special = Boolean(psych || ortho || neuro || disease || seasonal || selfharm || history16 || r.q34_allergy_ox === "O" || (r.q29_crime && r.q29_crime !== "해당없음"));
-        return { psych, ortho, neuro, disease, seasonal, selfharm, history16, special };
+        return { psych, ortho, neuro, disease, seasonal, selfharm, history16 };
+      }
+
+      function recordValues(r, spec) {
+        if (spec.type === "array") return (r[spec.key] || []).filter(Boolean);
+        if (spec.type === "size") return r.sizes?.[spec.sizeKey] ? [r.sizes[spec.sizeKey]] : [];
+        const v = r[spec.key];
+        return v ? [String(v)] : [];
       }
 
       function renderCheckboxes(id, items, name) {
@@ -400,24 +481,26 @@
         ["survey","status","admin","pin"].forEach(id => { document.getElementById("panel-" + id).style.display = id === tab ? "block" : "none"; });
         if (tab === "status" && statusUnlockedScope) renderStatus();
         if (tab === "admin" && unlockedScope) renderAdmin();
-        if (tab === "pin") renderUnitLinks();
+        if (tab === "pin" && pinTabUnlockedScope) renderUnitLinks();
       }
 
       function renderStatus() {
         if (!statusUnlockedScope) return;
+        const { unit: lockUnit, platoon: lockPlatoon } = parseScope(statusUnlockedScope);
         const list = getAllEntries();
-        const units = statusUnlockedScope === "ALL" ? ["9","10","11","12"] : [statusUnlockedScope];
-        const scopedRows = list.filter(r => units.includes(String(r.unit)));
+        const units = lockUnit === "ALL" ? ["9","10","11","12"] : [lockUnit];
+        const scopedRows = list.filter(r => units.includes(String(r.unit)) && (lockPlatoon === "ALL" || r.q2_platoon === lockPlatoon));
 
         document.getElementById("status-cards").innerHTML = units.map(u => {
-          const rows = list.filter(r => String(r.unit) === u);
+          const rows = scopedRows.filter(r => String(r.unit) === u);
           let psych = 0, ortho = 0, neuro = 0, disease = 0, seasonal = 0, selfharm = 0, hist16 = 0;
           rows.forEach(r => {
             const f = classifyRecord(r);
             if (f.psych) psych++; if (f.ortho) ortho++; if (f.neuro) neuro++;
             if (f.disease) disease++; if (f.seasonal) seasonal++; if (f.selfharm) selfharm++; if (f.history16) hist16++;
           });
-          return `<div class="q"><strong>${u}중대</strong> · 제출 <b>${rows.length}</b>명<div class="muted">16.특이이력 ${hist16} · 28.자살/자해 ${selfharm} · 정신과 ${psych} · 정형 ${ortho} · 신경 ${neuro} · 질환 ${disease} · 계절 ${seasonal}</div></div>`;
+          const label = lockPlatoon === "ALL" ? `${u}중대` : `${u}중대 · ${lockPlatoon}`;
+          return `<div class="q"><strong>${label}</strong> · 제출 <b>${rows.length}</b>명<div class="muted">16.특이이력 ${hist16} · 28.자살/자해 ${selfharm} · 정신과 ${psych} · 정형 ${ortho} · 신경 ${neuro} · 질환 ${disease} · 계절 ${seasonal}</div></div>`;
         }).join("");
 
         const histCards = Q16_OPTS.map(opt => {
@@ -428,6 +511,19 @@
         const shRows = scopedRows.filter(r => classifyRecord(r).selfharm);
         const shBox = `<div class="alert-box"><b>28. 자살·자해 체크 인원: ${shRows.length}명</b><div style="margin-top:4px;">${shRows.length ? shRows.map(r => `${esc(r.unit)}중대 ${esc(personLabel(r))} (${esc(r.q28_selfharm)})`).join(" / ") : "해당 인원 없음"}</div></div>`;
         document.getElementById("status-alerts").innerHTML = `<h3>특이이력(16번) 세부 명단</h3><div class="breakdown-grid">${histCards}</div>${shBox}`;
+      }
+
+      function populateExactSelectors(rows) {
+        const qSel = document.getElementById("filter-exact-q");
+        const vSel = document.getElementById("filter-exact-val");
+        const prevQ = qSel.value;
+        qSel.innerHTML = ALL_QUESTION_SPECS.map(s => `<option value="${s.key}">${esc(s.label)}</option>`).join("");
+        if (prevQ && ALL_QUESTION_SPECS.some(s => s.key === prevQ)) qSel.value = prevQ;
+        const spec = ALL_QUESTION_SPECS.find(s => s.key === qSel.value) || ALL_QUESTION_SPECS[0];
+        const vals = [...new Set(rows.flatMap(r => recordValues(r, spec)))];
+        const prevV = vSel.value;
+        vSel.innerHTML = `<option value="">선택지 전체</option>` + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+        if (vals.includes(prevV)) vSel.value = prevV;
       }
 
       function matchFilter(r, item) {
@@ -441,53 +537,82 @@
         if (item === "SEASONAL") return f.seasonal;
         if (item === "ALLERGY") return r.q34_allergy_ox === "O" || (r.q35_allergy_food || []).some(x => x !== "해당사항없음");
         if (item === "NICOTINE") return (r.q42_patch && r.q42_patch !== "해당없음") || (r.q43_gum && r.q43_gum !== "해당없음");
+        if (item === "EXACT") {
+          const qKey = document.getElementById("filter-exact-q").value;
+          const qVal = document.getElementById("filter-exact-val").value;
+          const spec = ALL_QUESTION_SPECS.find(s => s.key === qKey);
+          if (!spec) return true;
+          const vals = recordValues(r, spec);
+          return qVal ? vals.includes(qVal) : vals.length > 0;
+        }
         return true;
       }
 
       function syncUnitButtons(scope) {
+        const { unit: lockUnit } = parseScope(scope);
         const unitSel = document.getElementById("filter-unit");
         const btns = document.querySelectorAll(".unit-filter-btn");
-        if (scope !== "ALL") {
-          unitSel.value = scope;
-          btns.forEach(b => { const match = b.dataset.unit === scope; b.style.display = match ? "inline-block" : "none"; b.classList.toggle("active", match); });
+        if (lockUnit !== "ALL") {
+          unitSel.value = lockUnit;
+          btns.forEach(b => { const match = b.dataset.unit === lockUnit; b.style.display = match ? "inline-block" : "none"; b.classList.toggle("active", match); });
         } else {
           btns.forEach(b => { b.style.display = "inline-block"; b.classList.toggle("active", b.dataset.unit === unitSel.value); });
         }
       }
 
       function renderQuestionTally(rows) {
-        const tallies = [
-          { title:"16. 특이이력(복수)", fn:r => (r.q16_history || []).join("/") },
-          { title:"28. 자살·자해", fn:r => (r.q28_selfharm && r.q28_selfharm !== "해당 사항없음") ? r.q28_selfharm : "" },
-          { title:"32. 훈련제한", fn:r => (r.q32_restriction || []).filter(x => x !== "해당없음").join("/") },
-          { title:"33. 정신과/약물", fn:r => (r.q33_psych && r.q33_psych !== "해당없음") ? r.q33_psych : "" },
-          { title:"34~36. 알레르기", fn:r => (r.q35_allergy_food || []).filter(x => x !== "해당사항없음").join("/") },
-          { title:"40. 계절질환", fn:r => (r.q40_seasonal && r.q40_seasonal !== "해당없음") ? r.q40_seasonal : "" }
-        ];
-        document.getElementById("question-tally").innerHTML = tallies.map(t => {
+        const root = document.getElementById("question-tally");
+        root.innerHTML = ALL_QUESTION_SPECS.map(spec => {
           const map = new Map();
           rows.forEach(r => {
-            const val = t.fn(r);
-            if (!val) return;
-            if (!map.has(val)) map.set(val, []);
-            map.get(val).push(personLabel(r));
+            recordValues(r, spec).forEach(val => {
+              if (!map.has(val)) map.set(val, []);
+              map.get(val).push(personLabel(r));
+            });
           });
-          const lines = [...map.entries()].map(([k, names]) => `<div><b>${esc(k)}</b> (${names.length}명): ${esc(names.join(", "))}</div>`).join("");
-          return `<div class="breakdown-card"><b>${esc(t.title)}</b>${lines || '<div class="muted">선택 인원 없음</div>'}</div>`;
+          const entries = [...map.entries()].sort((a, b) => b[1].length - a[1].length);
+          const body = entries.length
+            ? entries.map(([val, names]) => `<div style="margin-top:4px;"><button type="button" class="secondary exact-pick-btn" data-q="${esc(spec.key)}" data-val="${esc(val)}" style="padding:3px 8px;font-size:12px;">${esc(val)} (${names.length}명)</button><div class="muted" style="margin-top:2px;">${esc(names.join(", "))}</div></div>`).join("")
+            : `<div class="muted">응답 없음</div>`;
+          return `<div class="breakdown-card"><b>${esc(spec.label)}</b>${body}</div>`;
         }).join("");
+
+        root.querySelectorAll(".exact-pick-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.getElementById("filter-item").value = "EXACT";
+            document.getElementById("filter-exact-q").style.display = "block";
+            document.getElementById("filter-exact-val").style.display = "block";
+            document.getElementById("filter-exact-q").value = btn.dataset.q;
+            populateExactSelectors(getAllEntries());
+            document.getElementById("filter-exact-val").value = btn.dataset.val;
+            renderAdmin();
+          });
+        });
       }
 
       function renderAdmin() {
+        const { unit: lockUnit, platoon: lockPlatoon } = parseScope(unlockedScope);
         const unitSel = document.getElementById("filter-unit");
+        const platoonSel = document.getElementById("filter-platoon");
         syncUnitButtons(unlockedScope);
-        const platoon = document.getElementById("filter-platoon").value;
+        if (lockPlatoon !== "ALL") { platoonSel.value = lockPlatoon; platoonSel.disabled = true; } else { platoonSel.disabled = false; }
+
+        const platoon = platoonSel.value;
         const item = document.getElementById("filter-item").value;
-        const list = getAllEntries().filter(r =>
+        const exactQ = document.getElementById("filter-exact-q");
+        const exactV = document.getElementById("filter-exact-val");
+        const showExact = item === "EXACT";
+        exactQ.style.display = showExact ? "block" : "none";
+        exactV.style.display = showExact ? "block" : "none";
+
+        const baseRows = getAllEntries().filter(r =>
           (unitSel.value === "ALL" || String(r.unit) === unitSel.value) &&
-          (platoon === "ALL" || r.q2_platoon === platoon) &&
-          matchFilter(r, item)
+          (platoon === "ALL" || r.q2_platoon === platoon)
         );
-        renderQuestionTally(list);
+        if (showExact) populateExactSelectors(baseRows);
+        const list = baseRows.filter(r => matchFilter(r, item));
+        renderQuestionTally(baseRows);
+
         const csvBtn = document.getElementById("csv-btn");
         csvBtn.disabled = list.length === 0;
         csvBtn.dataset.rows = JSON.stringify(list);
@@ -518,10 +643,12 @@
 
       function renderUnitLinks() {
         const base = `${location.origin}${location.pathname}`;
-        document.getElementById("unit-links").innerHTML = ["9","10","11","12"].map(u => `<div class="q"><strong>${u}중대 전용 링크</strong><div class="link-box">${esc(`${base}?unit=${u}`)}</div></div>`).join("");
+        const { unit: lockUnit } = parseScope(pinTabUnlockedScope);
+        const units = lockUnit === "ALL" ? ["9","10","11","12"] : [lockUnit];
+        document.getElementById("unit-links").innerHTML = units.map(u => `<div class="q"><strong>${u}중대 전용 링크</strong><div class="link-box">${esc(`${base}?unit=${u}`)}</div></div>`).join("");
       }
 
-      document.getElementById("unit-quick-btns").addEventListener("click", e => { const btn = e.target.closest(".unit-filter-btn"); if (!btn || unlockedScope !== "ALL") return; document.getElementById("filter-unit").value = btn.dataset.unit; renderAdmin(); });
+      document.getElementById("unit-quick-btns").addEventListener("click", e => { const btn = e.target.closest(".unit-filter-btn"); if (!btn || parseScope(unlockedScope).unit !== "ALL") return; document.getElementById("filter-unit").value = btn.dataset.unit; renderAdmin(); });
       document.getElementById("q1-type-btns").addEventListener("click", e => { const btn = e.target.closest(".q1-btn"); if (!btn) return; selectedQ1Type = btn.dataset.val; document.querySelectorAll(".q1-btn").forEach(b => b.classList.toggle("selected", b === btn)); });
       document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
       document.getElementById("prev-btn").addEventListener("click", () => setPage(currentPage - 1));
@@ -558,6 +685,7 @@
         const pin = document.getElementById("status-pin").value.trim();
         if (!(pin in pins)) { alert("비밀번호가 올바르지 않습니다."); return; }
         statusUnlockedScope = pins[pin];
+        document.getElementById("status-pin").value = "";
         document.getElementById("status-lock").style.display = "none";
         document.getElementById("status-content").style.display = "block";
         renderStatus();
@@ -567,11 +695,29 @@
         const pin = document.getElementById("admin-pin").value.trim();
         if (!(pin in pins)) { document.getElementById("admin-filters").style.display = "none"; alert("비밀번호가 올바르지 않습니다."); return; }
         unlockedScope = pins[pin];
-        document.getElementById("filter-unit").value = unlockedScope === "ALL" ? "ALL" : unlockedScope;
+        document.getElementById("admin-pin").value = "";
+        const { unit: lockUnit } = parseScope(unlockedScope);
+        document.getElementById("filter-unit").value = lockUnit === "ALL" ? "ALL" : lockUnit;
         document.getElementById("admin-filters").style.display = "block";
         renderAdmin();
       });
-      ["filter-unit","filter-platoon","filter-item"].forEach(id => document.getElementById(id).addEventListener("change", renderAdmin));
+
+      document.getElementById("pin-unlock-btn").addEventListener("click", () => {
+        const pin = document.getElementById("pin-tab-input").value.trim();
+        if (!(pin in pins)) { alert("비밀번호가 올바르지 않습니다."); return; }
+        pinTabUnlockedScope = pins[pin];
+        document.getElementById("pin-tab-input").value = "";
+        const { unit: lockUnit, platoon: lockPlatoon } = parseScope(pinTabUnlockedScope);
+        const unitSel = document.getElementById("target-unit-pin");
+        const platoonSel = document.getElementById("target-platoon-pin");
+        if (lockUnit !== "ALL") { unitSel.value = lockUnit; unitSel.disabled = true; } else { unitSel.disabled = false; }
+        if (lockPlatoon !== "ALL") { platoonSel.value = lockPlatoon; platoonSel.disabled = true; } else { platoonSel.disabled = false; }
+        document.getElementById("pin-lock").style.display = "none";
+        document.getElementById("pin-content").style.display = "block";
+        renderUnitLinks();
+      });
+
+      ["filter-unit","filter-platoon","filter-item","filter-exact-q","filter-exact-val"].forEach(id => document.getElementById(id).addEventListener("change", renderAdmin));
 
       document.getElementById("csv-btn").addEventListener("click", () => {
         const rows = JSON.parse(document.getElementById("csv-btn").dataset.rows || "[]");
@@ -598,14 +744,16 @@
       });
       document.getElementById("save-unit-pin-btn").addEventListener("click", () => {
         const unit = document.getElementById("target-unit-pin").value;
+        const platoon = document.getElementById("target-platoon-pin").value;
         const newPin = document.getElementById("new-unit-pin").value.trim();
         if (!newPin) { alert("새 비밀번호를 입력해 주세요."); return; }
+        const targetScope = platoon === "ALL" ? unit : `${unit}:${platoon}`;
         const nextPins = {};
-        for (const [k, v] of Object.entries(pins)) { if (v !== unit) nextPins[k] = v; }
-        nextPins[newPin] = unit; pins = nextPins;
+        for (const [k, v] of Object.entries(pins)) { if (v !== targetScope) nextPins[k] = v; }
+        nextPins[newPin] = targetScope; pins = nextPins;
         localStorage.setItem("survey_pins_v1", JSON.stringify(pins));
         document.getElementById("new-unit-pin").value = "";
-        alert(`${unit}중대 비밀번호가 변경되었습니다.`);
+        alert(`${unit}중대 ${platoon === "ALL" ? "전체" : platoon} 비밀번호가 변경되었습니다.`);
       });
 
       window.__setRemoteDocs = (docs, synced = true) => { hasRemoteSync = synced; remoteDocs = docs; renderStatus(); if (unlockedScope) renderAdmin(); };
