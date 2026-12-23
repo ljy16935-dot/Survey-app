@@ -17,6 +17,10 @@
       --danger: #dc2626;
       --ok: #15803d;
       --warn: #b45309;
+      --info-bg: #eef2ff;
+      --info-border: #c7d2fe;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
     }
     * { box-sizing: border-box; }
     body {
@@ -36,7 +40,7 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
     .header-inner {
-      max-width: 820px;
+      max-width: 960px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -57,7 +61,7 @@
     .status-err { background: #dc2626; color: #fff; }
 
     .container {
-      max-width: 820px;
+      max-width: 960px;
       margin: 20px auto 60px;
       padding: 0 14px;
     }
@@ -68,13 +72,14 @@
     }
     .tab-btn {
       flex: 1;
-      padding: 11px;
+      padding: 12px;
       border: 1px solid var(--border);
       background: #fff;
       border-radius: 10px;
       font-weight: 700;
       cursor: pointer;
       color: var(--text);
+      font-size: 14px;
     }
     .tab-btn.active {
       background: var(--primary);
@@ -88,6 +93,16 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.06);
       margin-bottom: 16px;
     }
+    .notice-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .notice-box strong { color: #92400e; }
+    .notice-box ul { margin: 6px 0 0; padding-left: 18px; }
     .progress-wrap { margin-bottom: 18px; }
     .progress-meta {
       display: flex;
@@ -115,12 +130,21 @@
       border-bottom: 2px solid var(--primary);
       color: var(--primary);
     }
-    .field { margin-bottom: 14px; }
+    .field { margin-bottom: 16px; }
     .field label.q-label {
       display: block;
       font-weight: 700;
       font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 6px;
+      background: #f9fafb;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent);
     }
     input[type="text"], input[type="tel"], input[type="number"], select, textarea {
       width: 100%;
@@ -130,13 +154,13 @@
       font-size: 14px;
       background: #fff;
     }
-    textarea { min-height: 70px; resize: vertical; }
+    textarea { min-height: 76px; resize: vertical; }
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
     .opt-group {
@@ -170,10 +194,12 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 8px; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-secondary { background: #e5e7eb; color: #111827; }
     .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
     .step { display: none; }
     .step.active { display: block; }
     .hidden { display: none !important; }
@@ -194,12 +220,67 @@
     }
     .msg-ok { background: #dcfce7; color: #166534; }
     .msg-err { background: #fee2e2; color: #991b1b; }
+
+    /* 관리자 전용 */
+    .unit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .unit-pill {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .unit-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-num { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .admin-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .admin-toolbar select, .admin-toolbar input {
+      width: auto;
+      min-width: 120px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .admin-toolbar input.search-input { flex: 1; min-width: 180px; }
     .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
-      min-width: 720px;
+      min-width: 820px;
     }
     th, td {
       border: 1px solid #e5e7eb;
@@ -208,15 +289,46 @@
       vertical-align: top;
     }
     th { background: #f3f4f6; font-weight: 700; }
-    .admin-toolbar {
+    tbody tr.data-row { cursor: pointer; }
+    tbody tr.data-row:hover { background: #f0fdf4; }
+
+    /* 상세 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
     }
-    .search-input { max-width: 240px; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 6px 10px;
+      font-size: 13px;
+    }
+    .detail-k { font-weight: 700; color: var(--muted); }
+    .detail-v { word-break: break-word; }
   </style>
 </head>
 <body>
@@ -230,11 +342,21 @@
   <main class="container">
     <div class="tabs">
       <button type="button" class="tab-btn active" id="tab-survey">설문 작성</button>
-      <button type="button" class="tab-btn" id="tab-admin">제출 현황 (<span id="doc-count">0</span>)</button>
+      <button type="button" class="tab-btn" id="tab-admin">관리자 제출 현황 (<span id="doc-count">0</span>)</button>
     </div>
 
     <!-- 설문 작성 영역 -->
     <section id="view-survey" class="card">
+      <div class="notice-box">
+        <strong>필독 · 설문 작성 전 주의사항</strong>
+        <ul>
+          <li>본 설문은 입소 이후 진행되는 모든 <strong>행정, 보급품 지급, 건강·안전 관리</strong>의 기초 자료로 사용됩니다.</li>
+          <li><strong>제출 전</strong>까지는 하단 <strong>이전</strong> 버튼으로 답변을 자유롭게 수정할 수 있습니다.</li>
+          <li><strong>제출 후</strong> 수정이 필요할 경우 반드시 <strong>분대장에게 보고 후 수정</strong>하시기 바랍니다.</li>
+          <li>오입력으로 발생하는 행정·보급·급여 지연 등의 불이익에 대한 책임은 훈련병 본인에게 있습니다.</li>
+        </ul>
+      </div>
+
       <div class="progress-wrap">
         <div class="progress-meta">
           <span id="step-label">1 / 4 단계 · 입영·소대·연락처·택배·계좌</span>
@@ -251,6 +373,7 @@
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="q_unit">중대 *</label>
+              <div class="hint">배정된 본인 소속 중대를 정확히 선택하세요.</div>
               <select id="q_unit" name="q_unit" required>
                 <option value="">선택하세요</option>
                 <option>9중대</option>
@@ -261,6 +384,7 @@
             </div>
             <div class="field">
               <label class="q-label" for="q1_enlist_type">1. 입영종류 *</label>
+              <div class="hint">일반병(날짜 선택) / 모집병(날짜+주특기 선택) / 카투사</div>
               <select id="q1_enlist_type" name="q1_enlist_type" required>
                 <option value="">선택하세요</option>
                 <option>일반병</option>
@@ -273,6 +397,7 @@
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="q2_platoon">2. 소대 *</label>
+              <div class="hint">분류된 자신의 소대를 선택하세요. 헷갈리면 반드시 질문할 것.</div>
               <select id="q2_platoon" name="q2_platoon" required>
                 <option value="">선택하세요</option>
                 <option>1소대</option>
@@ -283,6 +408,7 @@
             </div>
             <div class="field">
               <label class="q-label" for="q3_squad">3. 분대 *</label>
+              <div class="hint">분류된 자신의 분대를 선택하세요. 헷갈리면 반드시 질문할 것.</div>
               <select id="q3_squad" name="q3_squad" required>
                 <option value="">선택하세요</option>
                 <option>1분대</option>
@@ -297,31 +423,37 @@
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="q4_number">4. 교번 *</label>
+              <div class="hint">부여받은 교번을 3자리 숫자로 입력하세요. (예: 001)</div>
               <input type="text" id="q4_number" name="q4_number" placeholder="예: 001" maxlength="5" required />
             </div>
             <div class="field">
               <label class="q-label" for="q5_name">5. 이름 *</label>
+              <div class="hint">주민등록상 성명을 띄어쓰기 없이 입력하세요.</div>
               <input type="text" id="q5_name" name="q5_name" placeholder="예: 홍길동" required />
             </div>
           </div>
 
           <div class="field">
             <label class="q-label" for="q6_birth">6. 생년월일 (6자리) *</label>
+            <div class="hint">동명이인 구분을 위해 주민등록번호 앞 6자리를 입력하세요. (예: 050805)</div>
             <input type="text" id="q6_birth" name="q6_birth" placeholder="예: 050805" maxlength="6" required />
           </div>
 
           <div class="field">
             <label class="q-label" for="q7_addr">7. 택배 주소 *</label>
+            <div class="hint">입소 2~3주차에 사회 짐을 택배로 보낼 주소입니다. 동·호수까지 정확히 입력하세요.</div>
             <input type="text" id="q7_addr" name="q7_addr" placeholder="예: 논산시 연무읍 연무로 00아파트 101동 101호" required />
           </div>
 
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="q8_recv_name">8. 수령인 *</label>
+              <div class="hint">택배를 받을 사람의 실명을 입력하세요.</div>
               <input type="text" id="q8_recv_name" name="q8_recv_name" placeholder="예: 홍길동" required />
             </div>
             <div class="field">
               <label class="q-label" for="q9_recv_rel">9. 수령인 관계 *</label>
+              <div class="hint">수령인과의 관계를 입력하세요. (예: 부, 모, 형제, 사촌, 친구)</div>
               <input type="text" id="q9_recv_rel" name="q9_recv_rel" placeholder="예: 부, 모, 형제, 지인" required />
             </div>
           </div>
@@ -329,10 +461,12 @@
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="q10_recv_phone">10. 수령인 연락처 *</label>
+              <div class="hint">010-0000-0000 형식으로 1명만 기입하세요.</div>
               <input type="tel" id="q10_recv_phone" name="q10_recv_phone" placeholder="010-0000-0000" required />
             </div>
             <div class="field">
               <label class="q-label" for="q11_my_phone">11. 본인 연락처 *</label>
+              <div class="hint">본인 휴대전화 번호를 010-0000-0000 형식으로 입력하세요.</div>
               <input type="tel" id="q11_my_phone" name="q11_my_phone" placeholder="010-0000-0000" required />
             </div>
           </div>
@@ -340,6 +474,7 @@
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="q12_bank">12. 급여 은행 *</label>
+              <div class="hint">나라사랑카드 등 급여를 수령할 은행을 선택하세요.</div>
               <select id="q12_bank" name="q12_bank" required>
                 <option value="">선택하세요</option>
                 <option>국민은행</option>
@@ -351,6 +486,7 @@
             </div>
             <div class="field">
               <label class="q-label" for="q13_account">13. 계좌번호</label>
+              <div class="hint">국민: 123456-12-123456 / 신한: 123-123-123456 / 기업: 123-123456-12-123</div>
               <input type="text" id="q13_account" name="q13_account" placeholder="예: 123456-12-123456" />
             </div>
           </div>
@@ -358,6 +494,7 @@
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="q14_renamed">14. 개명 여부 *</label>
+              <div class="hint">입대 전 이름을 바꾼 적이 있으면 O, 없으면 X. (계좌 조회 필수)</div>
               <select id="q14_renamed" name="q14_renamed" required>
                 <option value="">선택하세요</option>
                 <option>X</option>
@@ -366,6 +503,7 @@
             </div>
             <div class="field">
               <label class="q-label" for="q15_surname">15. 성 (한글/영문) *</label>
+              <div class="hint">전투복 명찰 제작용입니다. 한글과 영문 모두 입력하세요. (예: 이 / LEE)</div>
               <input type="text" id="q15_surname" name="q15_surname" placeholder="예: 이 / LEE" required />
             </div>
           </div>
@@ -377,6 +515,7 @@
 
           <div class="field">
             <label class="q-label">16. 특이이력 (복수선택)</label>
+            <div class="hint">재입영자(기존 퇴소 후 재입영), 군 간부후보생(임관 전 퇴교), 상무체육출신, 국외영주권·시민권, 입대전 직업소유 등 해당 사항을 모두 선택하세요.</div>
             <div class="opt-group">
               <label class="opt-chip"><input type="checkbox" name="q16_history" value="해당없음" /> 해당없음</label>
               <label class="opt-chip"><input type="checkbox" name="q16_history" value="재입영자" /> 재입영자</label>
@@ -390,6 +529,7 @@
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="q17_grade">17. 신체등급</label>
+              <div class="hint">병역판정검사 기준 본인 신체등급을 선택하세요.</div>
               <select id="q17_grade" name="q17_grade">
                 <option value="">선택하세요</option>
                 <option>1급</option>
@@ -400,6 +540,7 @@
             </div>
             <div class="field">
               <label class="q-label" for="q18_grade4_reason">18. 4급 사유 (해당 시)</label>
+              <div class="hint">4급 보충역 판정 사유를 구체적으로 기재하세요.</div>
               <input type="text" id="q18_grade4_reason" name="q18_grade4_reason" placeholder="해당 시 작성" />
             </div>
           </div>
@@ -407,6 +548,7 @@
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="q19_recruit_leader">19. 모집분대장 희망</label>
+              <div class="hint">소대/분대 인원 인솔 등 모집분대장 희망 여부</div>
               <select id="q19_recruit_leader" name="q19_recruit_leader">
                 <option value="X">X</option>
                 <option value="O">O</option>
@@ -414,6 +556,7 @@
             </div>
             <div class="field">
               <label class="q-label" for="q20_same_unit">20. 동일부대</label>
+              <div class="hint">동반입대·친인척 등 동일부대 관련 사항이 있으면 작성하세요.</div>
               <input type="text" id="q20_same_unit" name="q20_same_unit" placeholder="해당 시 작성" />
             </div>
           </div>
@@ -482,6 +625,7 @@
             </div>
             <div class="field">
               <label class="q-label" for="q30_disease_ox">30. 질환 여부</label>
+              <div class="hint">현재 앓고 있거나 치료 중인 질환이 있으면 O를 선택하세요.</div>
               <select id="q30_disease_ox" name="q30_disease_ox">
                 <option value="X">X</option>
                 <option value="O">O</option>
@@ -491,11 +635,13 @@
 
           <div class="field">
             <label class="q-label" for="q31_disease_desc">31. 질환 상세</label>
+            <div class="hint">진단명, 복용 약물, 수술 이력 등을 자세히 작성하세요.</div>
             <textarea id="q31_disease_desc" name="q31_disease_desc" placeholder="질환이 있는 경우 상세히 작성"></textarea>
           </div>
 
           <div class="field">
             <label class="q-label">32. 훈련제한 (복수선택)</label>
+            <div class="hint">훈련 열외 또는 의무실 확인이 필요한 최근 수술·골절·질환을 모두 선택하세요.</div>
             <div class="opt-group">
               <label class="opt-chip"><input type="checkbox" name="q32_restriction" value="해당없음" /> 해당없음</label>
               <label class="opt-chip"><input type="checkbox" name="q32_restriction" value="정형외과 - 1개월 이내 골절·손상" /> 정형외과 - 1개월 이내 골절·손상</label>
@@ -508,6 +654,7 @@
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="q33_psych">33. 정신과·약물</label>
+              <div class="hint">정신건강의학과 진료·복약 이력이 있으면 작성, 없으면 '없음'.</div>
               <input type="text" id="q33_psych" name="q33_psych" placeholder="없으면 '없음' 기재" />
             </div>
             <div class="field">
@@ -521,6 +668,7 @@
 
           <div class="field">
             <label class="q-label">35. 알레르기 음식 (복수선택)</label>
+            <div class="hint">식단 관리를 위해 해당 음식을 모두 체크하세요.</div>
             <div class="opt-group">
               <label class="opt-chip"><input type="checkbox" name="q35_allergy_food" value="해당사항없음" /> 해당사항없음</label>
               <label class="opt-chip"><input type="checkbox" name="q35_allergy_food" value="계란" /> 계란</label>
@@ -594,6 +742,7 @@
         <!-- 3페이지 -->
         <div class="step" data-step="3">
           <h2>3페이지 · 보급품 사이즈</h2>
+          <div class="hint" style="margin-bottom:14px;">지급되는 보급품은 정사이즈 기준입니다. 신중히 선택하세요.</div>
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="top">런닝, 반팔, 활동복상의</label>
@@ -637,6 +786,7 @@
         <!-- 4페이지 -->
         <div class="step" data-step="4">
           <h2>4페이지 · 금연보조제·개인정보 동의</h2>
+          <div class="hint" style="margin-bottom:14px;">훈련기간 중 금연보조제 지급 수요 파악을 위한 문항입니다.</div>
           <div class="grid-2">
             <div class="field">
               <label class="q-label" for="q42_patch">42. 니코틴 패치</label>
@@ -656,7 +806,7 @@
 
           <div class="consent-box">
             <strong>개인정보 수집 및 이용 동의</strong><br />
-            본 설문은 입소 행정, 보급품 지급, 건강·안전 관리 목적으로만 사용됩니다. 입력한 정보에 오기재가 있을 경우 행정·보급 처리가 지연될 수 있습니다.
+            본 설문은 입소 행정, 보급품 지급, 건강·안전 관리 목적으로만 사용되며 관련 법령에 따라 보호됩니다. 입력한 정보에 오기재가 있을 경우 행정·보급 처리가 지연될 수 있습니다.
           </div>
           <label class="opt-chip">
             <input type="checkbox" id="consent-check" required /> 위 개인정보 수집 및 이용에 동의합니다. *
@@ -674,10 +824,40 @@
 
     <!-- 관리자 제출 현황 영역 -->
     <section id="view-admin" class="card hidden">
-      <div class="admin-toolbar">
-        <input type="text" id="search-input" class="search-input" placeholder="이름, 교번, 중대 검색..." />
-        <button type="button" class="btn btn-primary" id="export-csv-btn">CSV 다운로드</button>
+      <h2 style="margin-bottom:12px;">관리자 중대별 제출 현황</h2>
+
+      <!-- 중대별 통계 카드 -->
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">전체</div><div class="stat-num" id="stat-all">0</div></div>
+        <div class="stat-card"><div class="stat-label">9중대</div><div class="stat-num" id="stat-9">0</div></div>
+        <div class="stat-card"><div class="stat-label">10중대</div><div class="stat-num" id="stat-10">0</div></div>
+        <div class="stat-card"><div class="stat-label">11중대</div><div class="stat-num" id="stat-11">0</div></div>
+        <div class="stat-card"><div class="stat-label">12중대</div><div class="stat-num" id="stat-12">0</div></div>
       </div>
+
+      <!-- 중대별 원클릭 탭 -->
+      <div class="unit-pills" id="unit-pills">
+        <button type="button" class="unit-pill active" data-unit="ALL">전체</button>
+        <button type="button" class="unit-pill" data-unit="9중대">9중대</button>
+        <button type="button" class="unit-pill" data-unit="10중대">10중대</button>
+        <button type="button" class="unit-pill" data-unit="11중대">11중대</button>
+        <button type="button" class="unit-pill" data-unit="12중대">12중대</button>
+      </div>
+
+      <!-- 세부 필터 & CSV -->
+      <div class="admin-toolbar">
+        <select id="filter-platoon">
+          <option value="ALL">전체 소대</option>
+          <option>1소대</option><option>2소대</option><option>3소대</option><option>4소대</option>
+        </select>
+        <select id="filter-squad">
+          <option value="ALL">전체 분대</option>
+          <option>1분대</option><option>2분대</option><option>3분대</option><option>4분대</option><option>5분대</option>
+        </select>
+        <input type="text" id="search-input" class="search-input" placeholder="이름, 교번, 연락처 검색..." />
+        <button type="button" class="btn btn-primary btn-sm" id="export-csv-btn">현재 필터 CSV 다운로드</button>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -691,7 +871,7 @@
               <th>본인연락처</th>
               <th>은행/계좌</th>
               <th>보급사이즈</th>
-              <th>질환/제한</th>
+              <th>질환/훈련제한</th>
             </tr>
           </thead>
           <tbody id="admin-tbody">
@@ -699,8 +879,20 @@
           </tbody>
         </table>
       </div>
+      <div style="font-size:12px; color:#6b7280; margin-top:8px;">※ 행을 클릭하면 1~43번 전체 응답 내용을 상세 조회할 수 있습니다.</div>
     </section>
   </main>
+
+  <!-- 상세 보기 모달 -->
+  <div id="detail-modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modal-title" style="font-size:16px;">응답 상세</strong>
+        <button type="button" class="btn btn-secondary btn-sm" id="modal-close-btn">닫기</button>
+      </div>
+      <div id="modal-body" class="detail-grid"></div>
+    </div>
+  </div>
 
   <script>
     const stepLabels = {
@@ -711,6 +903,7 @@
     };
     let currentStep = 1;
     let remoteDocs = [];
+    let selectedUnit = "ALL";
 
     const tabSurvey = document.getElementById("tab-survey");
     const tabAdmin = document.getElementById("tab-admin");
@@ -768,6 +961,19 @@
       viewSurvey.classList.add("hidden");
       renderTable();
     });
+
+    document.querySelectorAll(".unit-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".unit-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedUnit = btn.dataset.unit;
+        renderTable();
+      });
+    });
+
+    document.getElementById("filter-platoon").addEventListener("change", renderTable);
+    document.getElementById("filter-squad").addEventListener("change", renderTable);
+    document.getElementById("search-input").addEventListener("input", renderTable);
 
     function getCheckedValues(name) {
       return Array.from(form.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
@@ -855,10 +1061,34 @@
       }
     });
 
+    function getFilteredDocs() {
+      const platoon = document.getElementById("filter-platoon").value;
+      const squad = document.getElementById("filter-squad").value;
+      const kw = document.getElementById("search-input").value.trim().toLowerCase();
+      return remoteDocs.filter(d => {
+        if (selectedUnit !== "ALL" && d.q_unit !== selectedUnit) return false;
+        if (platoon !== "ALL" && d.q2_platoon !== platoon) return false;
+        if (squad !== "ALL" && d.q3_squad !== squad) return false;
+        if (!kw) return true;
+        return [d.q_unit, d.q4_number, d.q5_name, d.q2_platoon, d.q3_squad, d.q11_my_phone]
+          .some(v => String(v || "").toLowerCase().includes(kw));
+      });
+    }
+
+    function updateStats() {
+      const countBy = (u) => remoteDocs.filter(d => d.q_unit === u).length;
+      document.getElementById("doc-count").textContent = remoteDocs.length;
+      document.getElementById("stat-all").textContent = remoteDocs.length;
+      document.getElementById("stat-9").textContent = countBy("9중대");
+      document.getElementById("stat-10").textContent = countBy("10중대");
+      document.getElementById("stat-11").textContent = countBy("11중대");
+      document.getElementById("stat-12").textContent = countBy("12중대");
+    }
+
     window.__setRemoteDocs = (docs) => {
       remoteDocs = Array.isArray(docs) ? docs : [];
       remoteDocs.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
-      document.getElementById("doc-count").textContent = remoteDocs.length;
+      updateStats();
       renderTable();
     };
 
@@ -868,28 +1098,64 @@
       }[s]));
     }
 
+    function openDetailModal(d) {
+      const labels = [
+        ["제출시각", d.submittedAt ? new Date(d.submittedAt).toLocaleString("ko-KR") : "-"],
+        ["중대 / 입영종류", `${d.q_unit || "-"} / ${d.q1_enlist_type || "-"}`],
+        ["소대 / 분대", `${d.q2_platoon || "-"} / ${d.q3_squad || "-"}`],
+        ["교번 / 이름", `${d.q4_number || "-"} / ${d.q5_name || "-"}`],
+        ["생년월일", d.q6_birth],
+        ["택배주소", d.q7_addr],
+        ["수령인 / 관계", `${d.q8_recv_name || "-"} (${d.q9_recv_rel || "-"})`],
+        ["수령인 / 본인 연락처", `${d.q10_recv_phone || "-"} / ${d.q11_my_phone || "-"}`],
+        ["급여은행 / 계좌", `${d.q12_bank || "-"} ${d.q13_account || ""}`],
+        ["개명여부 / 성", `${d.q14_renamed || "-"} / ${d.q15_surname || "-"}`],
+        ["특이이력", Array.isArray(d.q16_history) ? d.q16_history.join(", ") : d.q16_history],
+        ["신체등급 / 4급사유", `${d.q17_grade || "-"} / ${d.q18_grade4_reason || "-"}`],
+        ["모집분대장 / 동일부대", `${d.q19_recruit_leader || "-"} / ${d.q20_same_unit || "-"}`],
+        ["고령자 / 가족구성원", `${d.q21_senior || "-"} / ${d.q22_family || "-"}`],
+        ["다문화 / 가족관계", `${d.q23_multicultural || "-"} / ${d.q24_family_rel || "-"}`],
+        ["최종학력 / 대인관계", `${d.q25_edu || "-"} / ${d.q26_social || "-"}`],
+        ["학교폭력 / 자살·자해 / 범죄", `${d.q27_violence || "-"} / ${d.q28_selfharm || "-"} / ${d.q29_crime || "-"}`],
+        ["질환여부 / 상세", `${d.q30_disease_ox || "-"} / ${d.q31_disease_desc || "-"}`],
+        ["훈련제한", Array.isArray(d.q32_restriction) ? d.q32_restriction.join(", ") : d.q32_restriction],
+        ["정신과·약물", d.q33_psych],
+        ["알레르기여부", d.q34_allergy_ox],
+        ["알레르기 음식", Array.isArray(d.q35_allergy_food) ? d.q35_allergy_food.join(", ") : d.q35_allergy_food],
+        ["알레르기 증상", Array.isArray(d.q36_allergy_sym) ? d.q36_allergy_sym.join(", ") : d.q36_allergy_sym],
+        ["채식 / 기흉·천식 / 실신", `${d.q37_veg || "-"} / ${d.q38_lung || "-"} / ${d.q39_faint || "-"}`],
+        ["계절질환 / 기타질환", `${d.q40_seasonal || "-"} / ${d.q41_etc_disease || "-"}`],
+        ["보급사이즈", `상의:${d.top || "-"} / 팬티:${d.panties || "-"} / 전투화:${d.boots || "-"} / 슬리퍼:${d.slippers || "-"}`],
+        ["금연보조제", `패치:${d.q42_patch || "-"} / 껌:${d.q43_gum || "-"}`]
+      ];
+      document.getElementById("modal-title").textContent = `${d.q_unit || ""} ${d.q4_number || ""} ${d.q5_name || ""} 상세 응답`;
+      document.getElementById("modal-body").innerHTML = labels.map(([k, v]) =>
+        `<div class="detail-k">${escapeHtml(k)}</div><div class="detail-v">${escapeHtml(v || "-")}</div>`
+      ).join("");
+      document.getElementById("detail-modal-backdrop").classList.remove("hidden");
+    }
+
+    document.getElementById("modal-close-btn").addEventListener("click", () => {
+      document.getElementById("detail-modal-backdrop").classList.add("hidden");
+    });
+
     function renderTable() {
       const tbody = document.getElementById("admin-tbody");
-      const kw = document.getElementById("search-input").value.trim().toLowerCase();
-      const filtered = remoteDocs.filter(d => {
-        if (!kw) return true;
-        return [d.q_unit, d.q4_number, d.q5_name, d.q2_platoon, d.q3_squad]
-          .some(v => String(v || "").toLowerCase().includes(kw));
-      });
+      const filtered = getFilteredDocs();
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="10">표시할 데이터가 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10">조건에 맞는 데이터가 없습니다.</td></tr>`;
         return;
       }
-      tbody.innerHTML = filtered.map(d => {
+      tbody.innerHTML = filtered.map((d, idx) => {
         const dt = d.submittedAt ? new Date(d.submittedAt).toLocaleString("ko-KR") : "-";
         const rest = Array.isArray(d.q32_restriction) ? d.q32_restriction.join(", ") : (d.q32_restriction || "");
         return `
-          <tr>
+          <tr class="data-row" data-idx="${idx}">
             <td>${escapeHtml(dt)}</td>
             <td>${escapeHtml(d.q_unit)}</td>
             <td>${escapeHtml(d.q2_platoon)} / ${escapeHtml(d.q3_squad)}</td>
             <td>${escapeHtml(d.q4_number)}</td>
-            <td>${escapeHtml(d.q5_name)}</td>
+            <td><strong>${escapeHtml(d.q5_name)}</strong></td>
             <td>${escapeHtml(d.q6_birth)}</td>
             <td>${escapeHtml(d.q11_my_phone)}</td>
             <td>${escapeHtml(d.q12_bank)}<br>${escapeHtml(d.q13_account)}</td>
@@ -898,12 +1164,17 @@
           </tr>
         `;
       }).join("");
+      tbody.querySelectorAll("tr.data-row").forEach(tr => {
+        tr.addEventListener("click", () => {
+          const item = filtered[Number(tr.dataset.idx)];
+          if (item) openDetailModal(item);
+        });
+      });
     }
 
-    document.getElementById("search-input").addEventListener("input", renderTable);
-
     document.getElementById("export-csv-btn").addEventListener("click", () => {
-      if (!remoteDocs.length) return;
+      const filtered = getFilteredDocs();
+      if (!filtered.length) return;
       const headers = [
         "제출시각","중대","입영종류","소대","분대","교번","이름","생년월일","택배주소","수령인","수령인관계","수령인연락처","본인연락처",
         "급여은행","계좌번호","개명여부","성씨","특이이력","신체등급","4급사유","모집분대장","동일부대","고령자","가족구성원",
@@ -911,7 +1182,7 @@
         "알레르기여부","알레르기음식","알레르기증상","채식주의","기흉천식","실신경험","계절질환","기타질환",
         "상의","팬티","전투화","슬리퍼","니코틴패치","니코틴껌"
       ];
-      const rows = remoteDocs.map(d => [
+      const rows = filtered.map(d => [
         d.submittedAt ? new Date(d.submittedAt).toLocaleString("ko-KR") : "",
         d.q_unit, d.q1_enlist_type, d.q2_platoon, d.q3_squad, d.q4_number, d.q5_name, d.q6_birth,
         d.q7_addr, d.q8_recv_name, d.q9_recv_rel, d.q10_recv_phone, d.q11_my_phone,
@@ -929,7 +1200,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "survey_responses.csv";
+      a.download = `survey_${selectedUnit}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
